@@ -1,9 +1,10 @@
 /** Project housekeeping that keeps builds reproducible and the documentation trustworthy. */
+import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { fromRoot, read, relative, walk } from '../support/files';
+import { fromRoot, read, relative, root, walk } from '../support/files';
 
 const manifest = JSON.parse(read(fromRoot('package.json'))) as {
   scripts: Record<string, string>;
@@ -56,6 +57,42 @@ describe('continuous integration', () => {
 
   test('there is no Dependabot version-update configuration (its pull requests are bot commits)', () => {
     expect(existsSync(fromRoot('.github/dependabot.yml'))).toBe(false);
+  });
+});
+
+describe('ignore rules', () => {
+  /** Folders whose files all belong in the repository. */
+  const SOURCE_FOLDERS = ['.github', 'docs', 'public', 'scripts', 'src', 'tests'];
+
+  test('no source, test or documentation folder is ignored by git or Prettier', () => {
+    // `dist/` in .gitignore once matched tests/dist/ too, so those tests were never committed and
+    // CI ran without them. Prettier skips what .gitignore and .prettierignore list (both use
+    // gitignore syntax), so git checks both, with .prettierignore as its extra excludes file.
+    const folders = [
+      ...new Set(
+        SOURCE_FOLDERS.filter((folder) => existsSync(fromRoot(folder)))
+          .flatMap((folder) => walk(fromRoot(folder)))
+          .map((file) => `${relative(path.dirname(file))}/`),
+      ),
+    ];
+    const check = spawnSync(
+      'git',
+      ['-c', 'core.excludesFile=.prettierignore', 'check-ignore', '--no-index', '-v', '--stdin'],
+      { cwd: root, input: folders.join('\n'), encoding: 'utf8' },
+    );
+    // Exit status 0: some folder is ignored; 1: none is; anything else: git could not check.
+    if (check.status !== 0 && check.status !== 1) {
+      throw new Error(`git check-ignore failed: ${check.error?.message ?? check.stderr}`);
+    }
+    const ignored = check.stdout
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => {
+        const [rule, folder] = line.split('\t');
+        return `${folder} is ignored by ${rule}`;
+      });
+    expect(folders.length).toBeGreaterThan(0);
+    expect(ignored).toEqual([]);
   });
 });
 

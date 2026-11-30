@@ -1,9 +1,11 @@
-dist/
-.astro/
-coverage/
-playwright-report/
-test-results/
-blob-report/
-.lighthouseci/
+# Root folders only (leading slash), so folders with the same name below, such as tests/dist/,
+# are still checked. Prettier also skips everything .gitignore lists.
+/dist/
+/.astro/
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+/.lighthouseci/
+/engine/
 package-lock.json
-engine/

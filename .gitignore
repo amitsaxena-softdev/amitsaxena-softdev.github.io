@@ -1,16 +1,19 @@
 # Dependencies
 node_modules/
 
+# Output folders exist only at the repository root. The leading slash keeps each pattern there:
+# `dist/` alone would also ignore tests/dist/ (tests/repo/hygiene.test.ts checks this).
+
 # Build output and Astro's generated types
-dist/
-.astro/
+/dist/
+/.astro/
 
 # Test and audit output
-coverage/
-playwright-report/
-test-results/
-blob-report/
-.lighthouseci/
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+/.lighthouseci/
 
 # Engine build files (Ultimate Tic-Tac-Toe, step 5)
 engine/.cache/

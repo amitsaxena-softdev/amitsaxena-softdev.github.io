@@ -13,26 +13,30 @@ export const relative = (file: string): string =>
 
 export const read = (file: string): string => readFileSync(file, 'utf8');
 
-const SKIPPED_FOLDERS = new Set([
-  '.git',
-  'node_modules',
-  'dist',
-  '.astro',
-  'coverage',
-  'playwright-report',
-  'test-results',
-  'blob-report',
-  '.lighthouseci',
-]);
+/** Skipped wherever they appear. */
+const SKIPPED_EVERYWHERE = new Set(['.git', 'node_modules']);
 
-/** Every file below `dir`, skipping dependency, output and report folders. */
+/** Build, test and report output, skipped at the repository root only: tests/dist/ holds tests. */
+const SKIPPED_AT_ROOT = new Set(
+  [
+    'dist',
+    '.astro',
+    'coverage',
+    'playwright-report',
+    'test-results',
+    'blob-report',
+    '.lighthouseci',
+  ].map((folder) => fromRoot(folder)),
+);
+
+/** Every file below `dir`, skipping dependency folders and the output and report folders. */
 export function walk(dir: string): string[] {
   const files: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIPPED_FOLDERS.has(entry.name)) {
+    const full = path.join(dir, entry.name);
+    if (SKIPPED_EVERYWHERE.has(entry.name) || SKIPPED_AT_ROOT.has(full)) {
       continue;
     }
-    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...walk(full));
     } else if (entry.isFile()) {
