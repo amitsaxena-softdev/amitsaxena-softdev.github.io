@@ -1,0 +1,9 @@
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+package-lock.json
+engine/

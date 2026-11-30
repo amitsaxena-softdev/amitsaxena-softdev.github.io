@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output and Astro's generated types
+dist/
+.astro/
+
+# Test and audit output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# Engine build files (Ultimate Tic-Tac-Toe, step 5)
+engine/.cache/
+engine/.gradle/
+engine/build/
+
+# Local environment and OS files
+.env
+.env.*
+.DS_Store
+*.log

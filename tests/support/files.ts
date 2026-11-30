@@ -1,0 +1,43 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Absolute path of the repository root. */
+export const root = fileURLToPath(new URL('../../', import.meta.url));
+
+export const fromRoot = (...parts: string[]): string => path.join(root, ...parts);
+
+/** A path relative to the repository root, with forward slashes, for readable messages. */
+export const relative = (file: string): string =>
+  path.relative(root, file).split(path.sep).join('/');
+
+export const read = (file: string): string => readFileSync(file, 'utf8');
+
+const SKIPPED_FOLDERS = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  '.astro',
+  'coverage',
+  'playwright-report',
+  'test-results',
+  'blob-report',
+  '.lighthouseci',
+]);
+
+/** Every file below `dir`, skipping dependency, output and report folders. */
+export function walk(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIPPED_FOLDERS.has(entry.name)) {
+      continue;
+    }
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...walk(full));
+    } else if (entry.isFile()) {
+      files.push(full);
+    }
+  }
+  return files;
+}

@@ -1,0 +1,141 @@
+# Decisions
+
+What we decided for this site and why, newest first. New entries go at the top, with the date.
+The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
+
+## 2026-11-30 — Testing and CI/CD are part of the foundation
+
+**Decision:** Eight layers of automated checks from step 1, run by CI on every push: static checks,
+unit, component, content and repository tests, checks of the built site, browser tests in three
+engines and on two phones, and Lighthouse on every page. The deploy job (step 8) runs only after
+all of them pass. Details: [TESTING.md](TESTING.md).
+**Why:** Amit asked for comprehensive tests of everything and solid CI/CD; the site is itself a
+work sample.
+**Rejected:** pixel-by-pixel screenshot comparisons (fonts render differently on macOS and Linux
+CI, and refreshing reference images from CI would need bot commits); Dependabot version updates
+or any other bot that commits (Amit must be the only contributor; security alerts can stay on);
+uploading Lighthouse reports to public storage.
+
+## 2026-11-30 — Build tooling
+
+**Decision:** The build fails on any warning (`scripts/build-strict.mjs`). Every dependency is
+pinned to an exact version. TypeScript 6.0 (the Astro type checker and typescript-eslint do not
+support TypeScript 7 yet). `eslint-plugin-jsx-a11y-x`, the maintained fork that supports ESLint 10.
+Astro telemetry is off in the build and in CI. Shiki code highlighting is off because it needs
+inline styles that the CSP blocks; code is shown as plain mono text.
+**Why:** reproducible, quiet builds and a strict Content Security Policy.
+
+## 2026-11-30 — Node 24 LTS
+
+**Decision:** Node 24 LTS locally and in CI (`.nvmrc`). Astro 7.4 needs Node 22.23.4 or newer;
+the machine had 22.16.0, so Node 24 LTS needs installing (official macOS installer from nodejs.org).
+**Rejected:** an older Astro version that runs on Node 22.16 (a new site should start on the current
+major version).
+
+## 2026-11-30 — Hero text
+
+**Decision:** "I build AI applications and the engineering underneath them: data pipelines, LLM
+integrations, search algorithms and evaluation." Followed (step 2) by: "Looking for a full-time role
+in AI/ML or software engineering from April 2027, part-time before that. Germany or remote."
+**Why:** Amit asked for a broader scope tilted towards AI and approved the recommended option.
+Edit it in `src/content/site.yaml`.
+
+## 2026-11-30 — Ultimate Tic-Tac-Toe runs the Java engine through TeaVM
+
+**Decision:** Compile `uttt.engine` and `uttt.ai` from the Ultimate-Tik-Tac-Toe repository with
+TeaVM and run them in a Web Worker; only the board UI is new (HTML). A small patch in that
+repository, committed by Amit, adds `SearchListener` (live simulation count, reported every 1,000
+iterations and at the end), `Difficulty.createAgent(RandomGenerator)` and getters for each level's
+budget. The site pins the engine to a commit and states it.
+**Evidence (spike, MacBook Air M1):** TeaVM 0.17 compiles the engine unchanged except for one
+call: it has no `SplittableRandom`. Output 26 KB (10 KB gzipped). Hard ran about 110,000 simulations
+in 1.5 s in V8 against about 247,000 on the JVM (which confirms the README's "about 250,000").
+Medium's 5,000 took about 70 ms.
+**Differences from the desktop app, to state on the page:** `java.util.Random` instead of
+`SplittableRandom`; Hard is time-limited, so the browser runs fewer simulations (Easy and Medium are
+identical); a new game ends the worker instead of interrupting a thread; the board is HTML because
+Swing cannot run in a browser.
+**Rejected:** a TypeScript port (it would no longer be the engine Amit wrote); CheerpJ (large
+runtime, slow start); TeaVM's WebAssembly target (not needed at this speed).
+
+## 2026-11-30 — Content lives in `src/content`, separate from design
+
+**Decision:** All personal content in `src/content/` as YAML (structured entries) and Markdown
+(longer text), validated by Zod schemas in `src/lib/schemas.ts`. One file per job, education entry
+and project, so adding one needs no code. Components only read content. `docs/EDITING.md`
+(step 2) explains editing for Amit.
+**Why:** Amit wants to update the site without touching layout or styling.
+
+## 2026-11-30 — Visual direction "Technical report"
+
+**Decision:** IBM Plex Sans and IBM Plex Mono; warm off-white and near-black; one cobalt accent
+(`#2346c9` light, `#8fa8ff` dark); hairline rules, numbered sections, captioned figures; colour
+changes on hover and focus as the only motion. Fonts from the `@fontsource` packages, served by
+this site through Astro's font API (preloads Sans 400 and 600, size-matched fallbacks).
+Details: [DESIGN.md](DESIGN.md).
+**Why:** chosen by Amit from three directions; it suits a benchmark, a ray tracer and a game engine.
+**Rejected:** "Editorial" (Newsreader and Instrument Sans) and "Instrument panel" (Geist, dark-first,
+the most template-like); Google Fonts (GDPR).
+
+## 2026-11-30 — Hosting on GitHub Pages, free
+
+**Decision:** GitHub Pages at https://amitsaxena-softdev.github.io, served from the domain root (no
+base path), deployed by GitHub Actions.
+**Why:** free, the repository already exists, and the address doubles as a pointer to Amit's GitHub.
+**Rejected:** Cloudflare Pages, Netlify and Vercel (extra accounts, generic addresses), free
+developer subdomains such as is-a.dev (less professional). A custom domain (about €5–20 a year) can
+be added later with one DNS record and one setting.
+
+## 2026-11-30 — Language, legal pages and privacy
+
+**Decision:** The site is in English. The Impressum and the privacy notice (Datenschutzerklärung)
+are in German and English (step 7). Impressum option (a): a page with Amit's name, postal address
+and email, hidden from search engines. That page is the only exception to the no-street-address
+rule; the address is confirmed with Amit before it is added. No analytics, cookies or third-party
+requests; the theme choice is kept in `localStorage`. The email address is assembled by a script
+on click and never appears as plain text in HTML. This is not legal advice.
+**CV download:** Amit's public English CV (city only, no phone number), served as
+`CV_Amit_Saxena.pdf`. The portrait photo is used in the hero, with its metadata removed.
+
+## 2026-11-30 — What the site says about Amit
+
+- **Generali:** CV-level description with no numbers at all (not even counts of pipelines or
+  documents). Title "Working Student, Data Analytics & AI".
+- **Sections:** intro, projects, experience (all four jobs), education (B.Sc. and thesis only; no
+  Studienkolleg or school), skills, contact. Other repositories: a link to the GitHub profile only.
+  The footer links the site's source code.
+- **Thesis:** a fair scheduling algorithm for a GPU cluster shared by several institutions at the
+  university, with Prof. Dr. Holger Hermanns; a preparatory seminar comes first.
+- **Availability:** full-time from April 2027, part-time before that; Germany or remote.
+- **Skills:** used at work: RAG, OpenAI API, Pydantic, FastAPI, AWS Lambda, Amazon EventBridge
+  Scheduler (and Python). Used lightly: LangChain, Docker, Linux. University and personal projects:
+  Java and the rest. The Microsoft certificate in progress is not shown.
+- **AI-assistance note:** only on Ultimate Tic-Tac-Toe ("started in 2023 as a Programmierung 2
+  course project at Saarland University, rebuilt in 2026 with AI assistance").
+
+## 2026-11-30 — Projects
+
+- **Ultimate Tic-Tac-Toe:** ready. See the TeaVM entry above.
+- **Ray Tracer:** ready. The slider compares the course version of the BVH with the fixed one
+  (renders with and without the BVH are identical pixel for pixel, so that pair would show
+  nothing). Numbers: classic scene at 640 × 480, 4 rays per pixel, MacBook Air M1, 8 threads,
+  median of three runs: 14.7 s without the BVH, 0.56 s with it; showcase scene at 1600 × 900, 16
+  rays per pixel: 5.4 s. The README's "Background" section is the reference for what came from the
+  course.
+- **LLM benchmark:** ready once Amit fixes the repository wording and the PDF footer
+  ("Preprint. Under review."). Never use the 47 % figure. Show the breakdown of the 103 `for_loop`
+  false positives (66 loops inside `exec(code * n)`, 22 comprehensions or generators, 15 other) with
+  its script. State that Llama ran on a stratified sample of 60 solutions. Seminar: "Seminar on
+  Generative AI for Creativity", Saarland University, summer semester 2026 (MPI-SWS Machine
+  Teaching group). Link the PDF only after the fix.
+- **NexusOps AI:** describe the version on branch `enhance/ux-and-quality`. The sample data and the
+  "clients" are fake. Still to confirm with Amit in step 6: whether to name the companies, and the
+  "built in one day" wording (the interface commits are from the night after). No live LLM calls;
+  the screen recording comes later.
+
+## 2026-11-29 — Rules from the brief
+
+Only facts from the CV or Amit's answers; no invented metrics, titles, clients, awards or results.
+Generali is confidential. No phone number or street address. No AI attribution anywhere; Amit makes
+every commit. Problems found in the project repositories are reported to Amit rather than worked
+around.

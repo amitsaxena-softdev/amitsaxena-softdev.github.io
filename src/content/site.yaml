@@ -1,0 +1,30 @@
+# Texts and links used across the whole site.
+# The build checks every field; a typo in a field name or a missing field stops it with a message.
+
+name: Amit Saxena
+lang: en
+
+seo:
+  # Shown as the browser tab title and in search results (at most 70 characters).
+  title: Amit Saxena – AI applications and software engineering
+  # Shown under the title in search results (50 to 160 characters).
+  description: >-
+    Amit Saxena, Computer Science student at Saarland University and Working Student
+    in Data Analytics & AI at Generali. Projects in AI, search and graphics.
+
+hero:
+  eyebrow: Saarbrücken, Germany
+  headline: >-
+    I build AI applications and the engineering underneath them: data pipelines,
+    LLM integrations, search algorithms and evaluation.
+
+links:
+  github: https://github.com/amitsaxena-softdev
+  linkedin: https://www.linkedin.com/in/amit-saxena-b55345206/
+  source: https://github.com/amitsaxena-softdev/amitsaxena-softdev.github.io
+
+# Short interface texts.
+labels:
+  skipToContent: Skip to content
+  themeToggle: Dark theme
+  source: Source code

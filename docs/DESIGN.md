@@ -1,0 +1,102 @@
+# Design system
+
+Direction **"Technical report"**: the site reads like a well-typeset engineering paper. It is calm,
+precise and puts the evidence first. Everything below lives as tokens in
+[`src/styles/tokens.css`](../src/styles/tokens.css); components use only these tokens.
+
+## Typefaces
+
+| Role              | Typeface      | Weights              | Used for                                          |
+| ----------------- | ------------- | -------------------- | ------------------------------------------------- |
+| Text and headings | IBM Plex Sans | 400, 400 italic, 600 | Body text, headings, buttons                      |
+| Labels and data   | IBM Plex Mono | 400, 500             | Section labels, numbers, captions, metadata, code |
+
+Both are licensed under the SIL Open Font License 1.1. The files come from the `@fontsource` npm
+packages (Latin subset, which covers German characters) and are served by this site only; no
+request goes to Google or any other font service. Astro's font API writes the `@font-face` rules,
+preloads Sans 400 and 600, and adds size-matched fallbacks (Arial, Courier New), so text does not
+jump when the fonts arrive.
+
+## Colour
+
+One accent colour (cobalt) and neutrals. Each token is a `light-dark()` pair: the light value, then
+the dark one. Contrast is measured against the page background (`--color-bg`).
+
+| Token                 | Light     | Dark      | Used for                      | Contrast (light / dark)   |
+| --------------------- | --------- | --------- | ----------------------------- | ------------------------- |
+| `--color-bg`          | `#f6f5f1` | `#111318` | Page background               | –                         |
+| `--color-surface`     | `#fdfcfa` | `#171a20` | Figures and panels            | –                         |
+| `--color-text`        | `#15171c` | `#e8e6e1` | Text                          | 16.44 / 14.90             |
+| `--color-muted`       | `#555b66` | `#a2a8b3` | Labels, captions, metadata    | 6.26 / 7.78               |
+| `--color-accent`      | `#2346c9` | `#8fa8ff` | Links, focus ring, highlights | 6.90 / 8.15               |
+| `--color-accent-soft` | `#e4e9fa` | `#1b2340` | Selection, highlighted areas  | text on it: 14.80 / 12.37 |
+| `--color-on-accent`   | `#fff`    | `#0d1020` | Text on accent backgrounds    | on accent: 7.52 / 8.28    |
+| `--color-rule`        | `#dad7cf` | `#2a2f38` | Hairlines (decorative)        | –                         |
+
+WCAG 2.2 AA needs 4.5:1 for text; every pair above clears it in both themes, and
+`tests/unit/tokens.test.ts` fails the build if a change drops one below.
+
+**Theme switching:** without a saved choice, `color-scheme: light dark` follows the system setting.
+The toggle sets `data-theme` on `<html>` and saves the choice in `localStorage` (not a cookie). A
+small inline script applies a saved theme before the first paint.
+
+## Type scale
+
+Fluid sizes with ratio 1.25, growing from a 320 px to a 1280 px wide viewport.
+
+| Token       | Size (px) | Used for                       |
+| ----------- | --------- | ------------------------------ |
+| `--step--1` | 13 → 14   | Labels, captions, footer       |
+| `--step-0`  | 17 → 18   | Body text                      |
+| `--step-1`  | 20 → 23   | `h3`, lead-ins                 |
+| `--step-2`  | 24 → 28.8 | Hero lead, `h2` on small pages |
+| `--step-3`  | 28.8 → 36 | `h2`                           |
+| `--step-4`  | 34 → 45   | Large figures                  |
+| `--step-5`  | 40 → 56   | `h1`                           |
+
+Body line height 1.55, headings 1.12, at most 68 characters per line (`--measure`). Headings use
+weight 600 and slightly tightened tracking; labels are mono, weight 500, upper case with extra
+tracking. Numbers in data use tabular figures.
+
+## Space, layout, lines
+
+- **Space:** a 4 px base, `--space-1` (4 px) to `--space-10` (128 px). Use the scale; no ad-hoc values.
+- **Layout:** content at most 72 rem wide, with a fluid gutter (`--gutter`). A 12-column grid from
+  960 px, one column below.
+- **Lines and corners:** 1 px hairlines between sections, 2 px focus ring with 3 px offset, corners
+  of 2 to 4 px.
+
+## Motion
+
+Colour and underline changes on hover and focus only, 120 to 150 ms. Nothing moves on scroll and
+nothing loops. With `prefers-reduced-motion: reduce` there are no transitions or animations at all.
+The only planned exception is the game: a placed mark fades in over 120 ms, also off under reduced
+motion.
+
+## Components so far
+
+- **Skip link:** the first focusable element on every page; appears on focus and moves focus to `main`.
+- **Header:** the name (link to the home page) and the theme toggle, above a hairline.
+- **Theme toggle:** a 44 px square button with an icon and a hidden text name; `aria-pressed`
+  says whether the dark theme is on. Hidden until scripts run, because it would do nothing without them.
+- **Footer:** year, name and the link to the site's source code, in mono.
+- **Label:** `.label`, the mono line above headings.
+
+## What stays consistent (and what enforces it)
+
+| Rule                                                                                 | Enforced by                  |
+| ------------------------------------------------------------------------------------ | ---------------------------- |
+| No hex or named colours outside `tokens.css`                                         | Stylelint                    |
+| `font-family` only via `var(--font-*)`; `font-size` only via `var(--step-*)` or `em` | Stylelint                    |
+| Every text colour pair at least 4.5:1, both themes                                   | `tests/unit/tokens.test.ts`  |
+| Every `var(--…)` used is defined                                                     | `tests/unit/tokens.test.ts`  |
+| Type scale ratio about 1.25                                                          | `tests/unit/tokens.test.ts`  |
+| Motion at most 150 ms; none under reduced motion                                     | `tests/e2e/layout.spec.ts`   |
+| No sideways scrolling from 320 to 1440 px                                            | `tests/e2e/layout.spec.ts`   |
+| Visible focus ring on every focusable element                                        | `tests/e2e/keyboard.spec.ts` |
+
+## Changing the design
+
+Change a value in `tokens.css`, then run `npm test` (contrast and token checks) and
+`npm run lint:css`. A new colour needs a light and a dark value and a row in the table above. A
+change to the direction itself goes into [DECISIONS.md](DECISIONS.md).

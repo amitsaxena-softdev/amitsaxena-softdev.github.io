@@ -1,0 +1,64 @@
+---
+/**
+ * The frame of every page: document head, skip link, header, main content and footer.
+ * Pages pass the site settings (src/content/site.yaml) plus their own title and description.
+ */
+import { Font } from 'astro:assets';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import type { Site } from '../lib/schemas';
+import themeBootstrap from '../scripts/theme-bootstrap.js?raw';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  site: Site;
+  title: string;
+  description: string;
+}
+
+const { site, title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeBootstrap} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <!-- Preload the two weights the first screen uses; italic and mono load when needed. -->
+    <Font
+      cssVariable="--font-plex-sans"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 600, style: 'normal' },
+      ]}
+    />
+    <Font cssVariable="--font-plex-mono" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {site.labels.skipToContent}
+    </a>
+    <SiteHeader name={site.name} themeToggleLabel={site.labels.themeToggle} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter
+      name={site.name}
+      year={year}
+      sourceUrl={site.links.source}
+      sourceLabel={site.labels.source}
+    />
+    <script>
+      import { initThemeToggle } from '../scripts/theme';
+
+      initThemeToggle();
+    </script>
+  </body>
+</html>

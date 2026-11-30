@@ -1,0 +1,49 @@
+---
+interface Props {
+  name: string;
+  year: number;
+  sourceUrl: string;
+  sourceLabel: string;
+}
+
+const { name, year, sourceUrl, sourceLabel } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner container">
+    <p>
+      © {year} {name}
+    </p>
+    <ul class="site-footer__links">
+      <li>
+        <a href={sourceUrl}>{sourceLabel}</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: var(--space-9);
+    border-block-start: var(--hairline) solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-6);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+</style>
