@@ -84,3 +84,30 @@ labels:
   linkedin: LinkedIn
   github: GitHub
   cv: CV
+
+# The legal pages German law asks for. Both are in German and English and ask search engines not
+# to index them. Their texts are in src/content/legal.
+legal:
+  impressum:
+    title: Impressum – Amit Saxena
+    description: >-
+      Impressum (legal notice) of this website in German and English: name, postal address and
+      email contact.
+    link: Impressum
+  privacy:
+    title: Datenschutz – Amit Saxena
+    description: >-
+      Datenschutzerklärung (privacy notice) of this website in German and English: hosting on
+      GitHub Pages, no cookies and no tracking.
+    heading: Datenschutz · Privacy
+    link: Privacy
+
+# The page for addresses that do not exist.
+notFound:
+  title: Page not found – Amit Saxena
+  description: >-
+    There is no page at this address. The home page lists Amit Saxena's projects, experience and
+    contact details.
+  heading: Page not found
+  text: There is no page at this address. The link may be mistyped, or the page has moved.
+  home: Go to the home page

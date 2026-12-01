@@ -1,12 +1,12 @@
 ---
+/** Year and name, then the links on every page: the source code and the legal pages. */
 interface Props {
   name: string;
   year: number;
-  sourceUrl: string;
-  sourceLabel: string;
+  links: Array<{ href: string; label: string }>;
 }
 
-const { name, year, sourceUrl, sourceLabel } = Astro.props;
+const { name, year, links } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -15,9 +15,11 @@ const { name, year, sourceUrl, sourceLabel } = Astro.props;
       © {year} {name}
     </p>
     <ul class="site-footer__links">
-      <li>
-        <a href={sourceUrl}>{sourceLabel}</a>
-      </li>
+      {links.map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))}
     </ul>
   </div>
 </footer>

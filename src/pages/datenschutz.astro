@@ -1,0 +1,31 @@
+---
+/**
+ * The privacy notice in German and English (src/content/legal/privacy). Search engines are asked
+ * not to index it.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPrivacy, getSite } from '../lib/site';
+
+const [site, entries] = await Promise.all([getSite(), getPrivacy()]);
+const versions = await Promise.all(
+  entries.map(async (entry) => ({ ...entry.data, Content: (await render(entry)).Content })),
+);
+---
+
+<BaseLayout
+  site={site}
+  title={site.legal.privacy.title}
+  description={site.legal.privacy.description}
+  noindex
+>
+  <article class="legal container">
+    <h1>{site.legal.privacy.heading}</h1>
+    {versions.map(({ lang, heading, Content }) => (
+      <section class="legal__version prose" lang={lang} aria-labelledby={`privacy-${lang}`}>
+        <h2 id={`privacy-${lang}`}>{heading}</h2>
+        <Content />
+      </section>
+    ))}
+  </article>
+</BaseLayout>

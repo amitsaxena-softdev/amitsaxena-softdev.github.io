@@ -45,20 +45,26 @@ describe('SiteHeader', () => {
 });
 
 describe('SiteFooter', () => {
-  test('shows the year and name and links the source code', async () => {
+  test('shows the year and name, and its links in order', async () => {
     const $ = cheerio.load(
       await container.renderToString(SiteFooter, {
         props: {
           name: 'Test Name',
           year: 2031,
-          sourceUrl: 'https://github.com/example/site',
-          sourceLabel: 'Source',
+          links: [
+            { href: 'https://github.com/example/site', label: 'Source' },
+            { href: '/legal/', label: 'Legal' },
+          ],
         },
       }),
     );
     expect($('footer').text()).toContain('© 2031 Test Name');
-    const link = $('footer a');
-    expect(link.attr('href')).toBe('https://github.com/example/site');
-    expect(link.text()).toBe('Source');
+    const links = $('footer a')
+      .toArray()
+      .map((link) => [$(link).attr('href'), $(link).text()]);
+    expect(links).toEqual([
+      ['https://github.com/example/site', 'Source'],
+      ['/legal/', 'Legal'],
+    ]);
   });
 });

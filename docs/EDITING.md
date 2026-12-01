@@ -160,6 +160,25 @@ change the game's engine or computer player and push the change:
 2. Run `npm run engine` (needs Git and a JDK, version 17 or newer). It rebuilds `engine/uttt.js`.
 3. Run `npm test`, then commit `engine/uttt.js` and `engine/uttt.json` with the page.
 
+## Legal pages
+
+The Impressum is `src/content/legal/impressum.yaml`: the address lines and, for each language, the
+headings and labels. The privacy notice is two Markdown files, `src/content/legal/privacy/de.md`
+and `en.md`. When you change it, change both and update the date at the end ("Stand",
+"Last updated"). The titles and descriptions of both pages, and the footer link texts, are under
+`legal` in `site.yaml`. These texts are not legal advice: have them checked, for example with the
+IHK or eRecht24.
+
+The street address must stay in `impressum.yaml` only; a test fails if it shows up anywhere else.
+
+## Link previews
+
+LinkedIn and other sites show a preview image when someone shares a link. The site draws one for
+the home page and for each project from texts you already have: `hero.eyebrow`, `name` and
+`hero.headline` in `site.yaml`, and each project's `title` and `summary`. After a change, run
+`npm run build` and open `dist/og/home.png` to see the result. LinkedIn keeps old previews for a
+while; its Post Inspector (linkedin.com/post-inspector) fetches a fresh one.
+
 ## Replace the CV
 
 1. Export the public version: English, city only, no phone number, no street address.

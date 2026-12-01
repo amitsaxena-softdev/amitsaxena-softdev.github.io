@@ -1,0 +1,22 @@
+# The legal notice (Impressum) German law asks for: name and postal address. This page is the only
+# place on the site with the street address, and search engines are asked not to index it.
+# This is not legal advice: check it with the IHK or a service such as eRecht24.
+heading: Impressum
+address:
+  - Saarbrücker Str. 221/17
+  - 66125 Saarbrücken
+versions:
+  - lang: de
+    heading: Angaben gemäß § 5 DDG
+    country: Deutschland
+    contact: Kontakt
+    email: E-Mail
+    reveal: E-Mail-Adresse anzeigen
+    noScript: Bitte aktivieren Sie JavaScript, um die E-Mail-Adresse zu sehen.
+  - lang: en
+    heading: Information according to section 5 of the German Digital Services Act (DDG)
+    country: Germany
+    contact: Contact
+    email: Email
+    reveal: Show email address
+    noScript: Turn on JavaScript to see the email address.

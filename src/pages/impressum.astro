@@ -1,0 +1,43 @@
+---
+/**
+ * The legal notice German law asks for, in German and English (src/content/legal/impressum.yaml).
+ * The only page with the postal address; search engines are asked not to index it.
+ */
+import EmailReveal from '../components/EmailReveal.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { encodeAddress } from '../lib/email';
+import { getImpressum, getSite } from '../lib/site';
+
+const [site, notice] = await Promise.all([getSite(), getImpressum()]);
+const email = encodeAddress(site.contact.email.user, site.contact.email.domain);
+---
+
+<BaseLayout
+  site={site}
+  title={site.legal.impressum.title}
+  description={site.legal.impressum.description}
+  noindex
+>
+  <article class="legal container">
+    <h1>{notice.heading}</h1>
+    {notice.versions.map((version) => (
+      <section
+        class="legal__version"
+        lang={version.lang}
+        aria-labelledby={`notice-${version.lang}`}
+      >
+        <h2 id={`notice-${version.lang}`}>{version.heading}</h2>
+        <address class="legal__address">
+          {[site.name, ...notice.address, version.country].map((line) => (
+            <span>{line}</span>
+          ))}
+        </address>
+        <h3>{version.contact}</h3>
+        <p>
+          {version.email}:{' '}
+          <EmailReveal encoded={email} label={version.reveal} noScript={version.noScript} />
+        </p>
+      </section>
+    ))}
+  </article>
+</BaseLayout>

@@ -21,6 +21,15 @@ const contentFile = (extension: string, example: string) =>
       `must be a file inside src/content, written like ${example}`,
     );
 
+/** A page's tab title and search result description. */
+const pageTexts = z.strictObject({
+  title: z.string().min(10).max(70, 'title must be at most 70 characters'),
+  description: z
+    .string()
+    .min(50, 'description must be at least 50 characters')
+    .max(160, 'description must be at most 160 characters, or search results cut it off'),
+});
+
 /** The photo as written in site.yaml. The build swaps this for Astro's `image()` check. */
 export const photoPath = contentFile('jpe?g', './photo/your-photo.jpg');
 
@@ -101,6 +110,15 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       github: z.string().min(1),
       cv: z.string().min(1),
     }),
+    legal: z.strictObject({
+      impressum: pageTexts.extend({ link: z.string().min(1) }),
+      privacy: pageTexts.extend({ heading: z.string().min(1), link: z.string().min(1) }),
+    }),
+    notFound: pageTexts.extend({
+      heading: z.string().min(1),
+      text: z.string().min(10),
+      home: z.string().min(1),
+    }),
   });
 }
 
@@ -108,6 +126,36 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
 export const siteSchema = siteSchemaWith(photoPath);
 
 export type Site = z.infer<typeof siteSchema>;
+
+/**
+ * src/content/legal/impressum.yaml: the legal notice German law asks for, in German and English.
+ * The page is the only one with the postal address.
+ */
+export const impressumSchema = z.strictObject({
+  heading: z.string().min(1),
+  address: z.array(z.string().min(2)).min(2, 'the address needs at least a street and a town'),
+  versions: z
+    .array(
+      z.strictObject({
+        lang: z.enum(['de', 'en']),
+        heading: z.string().min(5),
+        country: z.string().min(2),
+        contact: z.string().min(2),
+        email: z.string().min(2),
+        reveal: z.string().min(2),
+        noScript: z.string().min(10),
+      }),
+    )
+    .min(1),
+});
+
+export type ImpressumData = z.infer<typeof impressumSchema>;
+
+/** src/content/legal/privacy/<lang>.md: the privacy notice in one language. */
+export const privacySchema = z.strictObject({
+  lang: z.enum(['de', 'en']),
+  heading: z.string().min(5),
+});
 
 /**
  * One job (src/content/experience/*.yaml) or one degree (src/content/education/*.yaml).

@@ -5,10 +5,14 @@
  * outside the Impressum.
  */
 import { describe, expect, test } from 'vitest';
+import { impressumSchema } from '../../src/lib/schemas';
+import { legalUrls } from '../../src/lib/urls';
+import { readYaml } from '../support/content';
 import { SITE_ORIGIN, loadPages, textAssets } from '../support/dist';
-import { read, relative } from '../support/files';
+import { fromRoot, read, relative } from '../support/files';
 
 const pages = loadPages();
+const { address } = impressumSchema.parse(readYaml(fromRoot('src/content/legal/impressum.yaml')));
 
 /** Attributes through which a page makes the browser download something. */
 const RESOURCE_ATTRIBUTES: Array<[selector: string, attribute: string]> = [
@@ -85,12 +89,21 @@ describe('personal data', () => {
     expect(visibleText(page)).not.toMatch(phone);
   });
 
-  test.each(pages.filter((page) => !/^\/(impressum|datenschutz)\//.test(page.url)))(
-    '$url shows no street address',
-    (page) => {
-      const text = visibleText(page);
-      expect(text).not.toMatch(/\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/);
-      expect(text).not.toMatch(/\b[\wäöüß-]+(?:straße|strasse|str\.)\s*\d+/i);
-    },
-  );
+  const others = pages.filter((page) => page.url !== legalUrls.impressum);
+
+  test.each(others)('$url shows no street address', (page) => {
+    const text = visibleText(page);
+    expect(text).not.toMatch(/\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/);
+    expect(text).not.toMatch(/\b[\wäöüß-]+(?:straße|strasse|str\.)\s*\d+/i);
+    // The Impressum's own address lines, whatever their format.
+    expect(address.filter((line) => page.html.includes(line))).toEqual([]);
+  });
+
+  test('the Impressum shows the postal address, and asks search engines not to index it', () => {
+    const impressum = pages.find((page) => page.url === legalUrls.impressum);
+    expect(impressum).toBeDefined();
+    const text = impressum ? visibleText(impressum) : '';
+    expect(address.filter((line) => !text.includes(line))).toEqual([]);
+    expect(impressum?.$('meta[name="robots"]').attr('content')).toBe('noindex');
+  });
 });

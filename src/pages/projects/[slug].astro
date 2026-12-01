@@ -9,7 +9,7 @@ import ProjectFigure from '../../components/ProjectFigure.astro';
 import Section from '../../components/Section.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects, getSite, type ProjectEntry } from '../../lib/site';
-import { displayUrl } from '../../lib/urls';
+import { displayUrl, previewImageUrl } from '../../lib/urls';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -32,7 +32,12 @@ const order = ['how', 'built', ...(results.length > 0 ? ['results'] : []), 'limi
 const numberOf = (id: string) => order.indexOf(id) + 1;
 ---
 
-<BaseLayout site={site} title={`${data.title} – ${site.name}`} description={data.description}>
+<BaseLayout
+  site={site}
+  title={`${data.title} – ${site.name}`}
+  description={data.description}
+  image={previewImageUrl(project.id)}
+>
   <article>
     <header class="project-header container">
       <a class="project-header__back" href="/#projects">

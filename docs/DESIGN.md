@@ -115,6 +115,15 @@ Its highlights change colour like hover states.
   accent. The boards the visitor may play in get an accent border and tinted free cells, and the
   last move an inset accent ring. A decided board shows its result in large type over its faded
   cells. Below the board: the status line, and the simulation count in mono with tabular figures.
+- **Icon:** the accent colour as a square with a white "#" grid, the tic-tac-toe board and the
+  site's grid in one sign. It is drawn from the colour tokens (`src/lib/icons.ts`) as the SVG
+  favicon, a 32 px PNG and a square 180 px home-screen icon.
+- **Link preview image:** 1200 × 630, light theme. A mono label and the icon at the top, the title
+  in Plex Sans 600 at 84 px, the summary below it, and the page's address in mono under an accent
+  rule (`src/lib/og.ts`).
+- **Legal pages:** one column at reading width, the `h1`, then one section per language, German
+  first, each above a hairline.
+- **404 page:** the "404" label, the heading, a sentence, and a link home.
 
 ## What stays consistent (and what enforces it)
 

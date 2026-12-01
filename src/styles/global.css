@@ -186,3 +186,26 @@ a:hover {
 .prose li::marker {
   color: var(--color-muted);
 }
+
+/* The legal pages: one column of running text, one section per language. */
+.legal {
+  display: grid;
+  gap: var(--space-7);
+  padding-block: var(--space-8);
+}
+
+.legal > * {
+  max-inline-size: var(--measure);
+}
+
+.legal__version {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--hairline) solid var(--color-rule);
+}
+
+.legal__address {
+  display: grid;
+  font-style: normal;
+}

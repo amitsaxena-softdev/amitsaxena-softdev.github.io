@@ -3,6 +3,43 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Legal pages, link previews, icons, sitemap, 404 (step 7)
+
+**Decision:**
+
+- **Impressum** at `/impressum/`, German first, then English. It gives Amit's name, the postal
+  address from his German CV (confirmed by Amit on 2026-12-01), and the email address behind the
+  same reveal button as on the home page. The address is in `src/content/legal/impressum.yaml`
+  only. Tests check that no other page and no other file in the repository contains it.
+- **Privacy notice** at `/datenschutz/`, German and English. It covers hosting on GitHub Pages:
+  GitHub's documentation says it logs visitors' IP addresses for security. It also says that
+  data may go to the USA, that there are no cookies or tracking, how the theme choice is saved
+  in `localStorage`, how emails are handled, external links, and the visitor's rights, naming
+  the Saarland data protection authority. It makes no claim about GitHub's certification under
+  the EU–US Data Privacy Framework, which could not be confirmed from a current source.
+- **Both legal pages** are linked from every page's footer and ask search engines not to index
+  them (`noindex`). They are also left out of the sitemap.
+- **Link previews:** Open Graph and X tags on every page. Each indexable page has its own preview
+  image, 1200 × 630 PNG: a mono label, the title, the summary and the page's address under an
+  accent rule, with the site icon. The images are drawn at build time with Satori and sharp, in
+  the site's IBM Plex fonts and the light theme's colour tokens. The legal pages and the 404 page
+  use the home page's image.
+- **Icon:** the accent colour as a square with a white "#" grid, drawn from the tokens: an SVG
+  favicon, a 32 px PNG and a 180 px home-screen icon.
+- **The rest:** `sitemap.xml` with every indexable page, `robots.txt` that allows everything and
+  names the sitemap, and a 404 page with a link home.
+- **Lighthouse:** the legal pages cannot pass the SEO audit "is-crawlable", because they ask not to
+  be indexed. For them, every other SEO audit must pass instead of the SEO score; all other
+  pages keep the 95 minimum in all four categories.
+- **New dependency:** `satori`, for the preview images (build time only).
+
+**Why:** the brief asked for an Impressum and a privacy notice (option a: a page with the address,
+hidden from search engines), link previews designed for LinkedIn, a favicon, a sitemap and
+robots.txt.
+**Not legal advice:** the legal texts are drafts based on common practice. They should be checked,
+for example with the IHK or a generator such as eRecht24. Visitors without JavaScript see a note
+instead of the email address. Whether that satisfies § 5 DDG is part of that check.
+
 ## 2026-12-01 — Ultimate Tic-Tac-Toe in the browser (step 5)
 
 **Decision:**

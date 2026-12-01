@@ -27,7 +27,7 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 
 ## Structure
 
-- `src/content/`: all personal content (YAML and Markdown), plus the CV (`cv/`), the photo (`photo/`) and one folder per project page (`projects/<name>/index.md` with its images). The only place to edit texts, dates, links and numbers. Guide for Amit: [docs/EDITING.md](docs/EDITING.md).
+- `src/content/`: all personal content (YAML and Markdown), plus the CV (`cv/`), the photo (`photo/`) and one folder per project page (`projects/<name>/index.md` with its images), plus the legal pages in `legal/` (`impressum.yaml`, `privacy/de.md` and `privacy/en.md`). The only place to edit texts, dates, links and numbers. Guide for Amit: [docs/EDITING.md](docs/EDITING.md).
 - `src/lib/schemas.ts`: Zod schemas for the content, used by `src/content.config.ts` and the tests.
 - `src/components/`, `src/layouts/`, `src/pages/`: presentation only; content arrives through collections and props.
 - `src/styles/tokens.css`: design tokens; `src/styles/global.css`: base styles; `src/scripts/`: browser scripts.
@@ -42,7 +42,7 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 - **Honesty:** only facts from Amit's CV or Amit's answers (recorded in [docs/DECISIONS.md](docs/DECISIONS.md)). Never invent metrics, titles, clients, awards or results; ask for a number, and write without one if there is none. Plain, specific language: no buzzwords, no exclamation marks. Skills used lightly are labelled as such.
 - **Generali is confidential:** describe the work only at CV level, with no numbers, internal system names, architecture, screenshots or data. The title is "Working Student", never "AI Engineer".
 - **Benchmark:** never use the "47 % hallucination rate"; most of those cases are loops inside `exec` strings or comprehensions.
-- **Privacy:** no phone number; no street address except on the Impressum page (Amit's choice); the email address never appears as plain text in HTML or in the repository (`site.yaml` keeps it in two parts; a script joins them on click); no cookies, tracking or third-party requests (fonts are self-hosted).
+- **Privacy:** no phone number; no street address except on the Impressum page (Amit's choice; the address lives only in `src/content/legal/impressum.yaml`, and `tests/repo/address.test.ts` checks it); the email address never appears as plain text in HTML or in the repository (`site.yaml` keeps it in two parts; a script joins them on click); no cookies, tracking or third-party requests (fonts are self-hosted).
 - **Projects:** describe what each repository actually does, with honest limits. Ask Amit before featuring a repository. Treat the project repositories as read-only unless Amit asks for a change.
 - **Content stays separate from design:** no personal text, dates, links or numbers in components, layouts, pages, styles or scripts (`tests/repo/separation.test.ts` enforces this).
 - **Keep this file and `docs/` current:** update them in the same step as any change they describe, and tell Amit what changed.
@@ -73,7 +73,7 @@ Pages only after all checks pass) is added in build step 8.
 
 ## Quality bar
 
-Lighthouse at least 95 in all four categories, mobile and desktop, on every page. WCAG 2.2 AA
+Lighthouse at least 95 in all four categories, mobile and desktop, on every page; the legal pages ask not to be indexed, so for them every SEO audit but "is-crawlable" must pass instead of the SEO score. WCAG 2.2 AA
 (axe finds nothing, in both themes). First visit (what loads before scrolling) at most 150 KB and
 at most 5 KB of JavaScript; the whole page, lazy images included, at most 300 KB; interactive
 pieces load only when scrolled into view. The build has no warnings, and the site makes

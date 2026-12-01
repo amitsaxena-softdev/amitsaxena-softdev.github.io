@@ -13,3 +13,9 @@ export function fileName(contentPath: string): string {
 
 /** The page of the project in src/content/projects/<id>/. */
 export const projectUrl = (id: string): string => `/projects/${id}/`;
+
+/** The pages German law asks for; both are linked from every page's footer. */
+export const legalUrls = { impressum: '/impressum/', privacy: '/datenschutz/' } as const;
+
+/** The link preview image of a page: the home page's, or a project's (src/pages/og). */
+export const previewImageUrl = (name = 'home'): string => `/og/${name}.png`;

@@ -1,6 +1,6 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { byStartDescending } from './dates';
-import type { EntryData, Skills } from './schemas';
+import type { EntryData, ImpressumData, Skills } from './schemas';
 
 /** site.yaml after the build has checked it; `photo.src` is the loaded image. */
 export type SiteData = CollectionEntry<'site'>['data'];
@@ -37,4 +37,19 @@ export async function getSkills(): Promise<Skills> {
     throw new Error('src/content/skills.yaml is missing');
   }
   return entry.data;
+}
+
+/** Reads src/content/legal/impressum.yaml. */
+export async function getImpressum(): Promise<ImpressumData> {
+  const entry = await getEntry('impressum', 'impressum');
+  if (!entry) {
+    throw new Error('src/content/legal/impressum.yaml is missing');
+  }
+  return entry.data;
+}
+
+/** The privacy notice's language versions: German first, as German law expects. */
+export async function getPrivacy(): Promise<Array<CollectionEntry<'privacy'>>> {
+  const versions = await getCollection('privacy');
+  return versions.sort((a, b) => (a.data.lang === 'de' ? -1 : b.data.lang === 'de' ? 1 : 0));
 }
