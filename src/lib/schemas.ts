@@ -157,6 +157,49 @@ export const imagePath = contentFile('png|jpe?g|webp|avif', './screenshot.png');
 export const sentenceCount = (text: string): number =>
   text.trim().split(/(?<=[.?!])\s+(?=\p{Lu})/u).length;
 
+/** A text with placeholders such as {board}, which the page fills in; each one must be there. */
+const template = (...names: string[]) =>
+  z
+    .string()
+    .min(1)
+    .refine((text) => names.every((name) => text.includes(`{${name}}`)), {
+      message: `must contain ${names.map((name) => `{${name}}`).join(', ')}`,
+    });
+
+const text = z.string().min(1);
+
+/** Every text the game board shows or reads out. */
+export const gameLabelsSchema = z.strictObject({
+  board: text,
+  numbering: text,
+  side: text,
+  sideX: text,
+  sideO: text,
+  level: text,
+  perMove: template('count'),
+  perTime: template('seconds'),
+  newGame: text,
+  subboard: template('board'),
+  subboardWon: template('board', 'player'),
+  subboardDrawn: template('board'),
+  cell: template('cell', 'mark'),
+  empty: text,
+  simulations: text,
+  loading: text,
+  yourMoveForced: template('board'),
+  yourMoveAny: text,
+  thinking: text,
+  computerMoved: template('board', 'cell', 'count'),
+  won: text,
+  lost: text,
+  draw: text,
+  failed: text,
+  noScript: text,
+  download: text,
+});
+
+export type GameLabels = z.infer<typeof gameLabelsSchema>;
+
 /**
  * src/content/projects/<name>/index.md: one project page. The front matter holds the facts and
  * the figures; the Markdown below it tells what was built. `imageSource` works as in
@@ -194,6 +237,15 @@ export function projectSchemaWith<ImageSource extends z.ZodType>(imageSource: Im
     caption,
   });
 
+  /** The playable game board, with the engine built from the project's commit. */
+  const gameFigure = z.strictObject({
+    type: z.literal('game'),
+    caption,
+    /** The desktop version's download page, linked for browsers that run no scripts. */
+    release: https(/^github\.com$/),
+    labels: gameLabelsSchema,
+  });
+
   return z.strictObject({
     title: z.string().min(2),
     summary: z.string().min(40).max(220),
@@ -218,7 +270,7 @@ export function projectSchemaWith<ImageSource extends z.ZodType>(imageSource: Im
     limits: z.array(z.string().min(10)).min(1, 'name at least one limit'),
     learned: z.string().min(20),
     figures: z
-      .array(z.discriminatedUnion('type', [imageFigure, compareFigure, barsFigure]))
+      .array(z.discriminatedUnion('type', [imageFigure, compareFigure, barsFigure, gameFigure]))
       .min(1, 'a project page starts with at least one figure'),
   });
 }

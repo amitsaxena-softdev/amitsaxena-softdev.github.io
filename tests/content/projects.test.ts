@@ -110,6 +110,20 @@ describe('mistakes in a project give clear messages', () => {
     expect(check({ ...valid, figures }).join('\n')).toMatch(/^figures\.0\.type/);
   });
 
+  test('a game text without its placeholder is reported', () => {
+    const game = projects
+      .flatMap(({ data }) => data.figures)
+      .find((figure) => figure.type === 'game');
+    expect(game).toBeDefined();
+    const broken = {
+      ...game,
+      labels: { ...(game?.type === 'game' ? game.labels : {}), cell: 'Cell' },
+    };
+    expect(check({ ...valid, figures: [broken] })).toEqual([
+      'figures.0.labels.cell: must contain {cell}, {mark}',
+    ]);
+  });
+
   test('the commit must be the full hash', () => {
     expect(check({ ...valid, commit: '5527ad9' })).toEqual([
       'commit: commit is the full 40-character hash the page describes',

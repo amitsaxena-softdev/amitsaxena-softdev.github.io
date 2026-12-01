@@ -4,7 +4,9 @@
  */
 import * as cheerio from 'cheerio';
 import { describe, expect, test } from 'vitest';
+import * as engine from '../../engine/uttt.js';
 import { barWidths, formatValue } from '../../src/lib/chart';
+import { budgetText, type Level } from '../../src/lib/game';
 import { displayUrl, projectUrl } from '../../src/lib/urls';
 import { loadProjects, loadSite } from '../support/content';
 import { loadPages } from '../support/dist';
@@ -96,5 +98,22 @@ describe.each(loadProjects())('$id', ({ id, data }) => {
           .map((image) => $(image).attr('alt')),
       ).toEqual([figure.before.alt, figure.after.alt]);
     });
+  });
+
+  test('games show the board and the engine’s levels, but leave the engine to load later', () => {
+    const games = data.figures.filter((figure) => figure.type === 'game');
+    expect($('[data-game]')).toHaveLength(games.length);
+    for (const game of games) {
+      expect($('[data-game] button[data-move]')).toHaveLength(81);
+      const budgets = $('[data-game] .game__budget')
+        .toArray()
+        .map((element) => text($(element).text()));
+      const levels = JSON.parse(engine.levels()) as Level[];
+      expect(budgets).toEqual(levels.map((level) => budgetText(level, game.labels)));
+    }
+    const loaded = $('script[src], link[rel="modulepreload"]')
+      .toArray()
+      .map((element) => $(element).attr('src') ?? $(element).attr('href') ?? '');
+    expect(loaded.filter((url) => /worker/.test(url))).toEqual([]);
   });
 });

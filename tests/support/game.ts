@@ -1,0 +1,31 @@
+import type { GameLabels } from '../../src/lib/schemas';
+
+/** Labels for testing the board, short and distinct so that tests can read them back. */
+export const labels: GameLabels = {
+  board: 'Board',
+  numbering: 'Numbered 1 to 9',
+  side: 'Side',
+  sideX: 'X first',
+  sideO: 'O second',
+  level: 'Level',
+  perMove: '{count} per move',
+  perTime: '{seconds} s per move',
+  newGame: 'New',
+  subboard: 'B{board}',
+  subboardWon: 'B{board} won by {player}',
+  subboardDrawn: 'B{board} drawn',
+  cell: 'C{cell} {mark}',
+  empty: 'empty',
+  simulations: 'Sims',
+  loading: 'Loading',
+  yourMoveForced: 'Play in {board}',
+  yourMoveAny: 'Play anywhere',
+  thinking: 'Thinking',
+  computerMoved: 'Computer: {board}/{cell} after {count}.',
+  won: 'Won',
+  lost: 'Lost',
+  draw: 'Draw',
+  failed: 'Failed',
+  noScript: 'No script',
+  download: 'Download',
+};

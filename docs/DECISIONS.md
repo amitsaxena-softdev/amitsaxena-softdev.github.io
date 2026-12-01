@@ -3,6 +3,42 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Ultimate Tic-Tac-Toe in the browser (step 5)
+
+**Decision:**
+
+- **The engine:** built by `engine/`, a small Gradle project with TeaVM 0.17. It compiles the
+  game's `uttt.engine` and `uttt.ai` packages at the commit the project page names, plus one
+  bridge class written for the site (`site.WebEngine`), into one ES module. `npm run engine`
+  (`scripts/build-engine.mjs`) checks that commit out and runs it with the game repository's own
+  Gradle wrapper. It writes the module to `engine/uttt.js` and records the source and a SHA-256
+  hash in `engine/uttt.json`. Both files are committed, so the site and CI need no Java. A test
+  fails unless the committed build comes from the pinned commit.
+- **The patch in the game repository**, committed by Amit:
+  - `SearchListener` and `MctsAgent.chooseMove(Game, SearchListener)`
+  - `Difficulty.createAgent(RandomGenerator)` with `maxIterations()` and `timeLimit()`
+  - six JUnit tests
+  - the README's test count, now 70
+
+  The desktop app plays as before.
+
+- **The page:** the game is the first figure on the project page, and the project comes first in
+  the home page list. The board is HTML. Its script loads when the board is near the screen, and
+  the engine (a Web Worker) only with the first move. The level budgets on the page are read from
+  the engine when the site is built. Medium is preselected and the visitor plays X; switching
+  sides starts a new game.
+- **Keyboard and screen readers:** one cell is in the tab order, and arrow keys move across the
+  whole 9 × 9 grid. Cells and boards have names, and the status line is a polite live region.
+  All texts are in the project's front matter, and the schema checks their placeholders.
+- **Motion:** a new mark fades in over 120 ms, the one exception DESIGN.md planned; it is off
+  under reduced motion.
+
+**Why:** the brief asked for the Java engine, not a rewrite, in a Web Worker with a live
+simulation count. Building from a pinned commit keeps the page and the repository in step.
+**To confirm with Amit:** the lessons sentence is drafted from the repository: "Keeping the rules
+apart from the interface paid off twice: the engine could be tested on its own, and it now runs in
+a browser with only its random number generator swapped."
+
 ## 2026-12-01 — Project pages and the Ray Tracer (step 3)
 
 **Decision:**

@@ -70,8 +70,8 @@ tracking. Numbers in data use tabular figures.
 
 Colour and underline changes on hover and focus only, 120 to 150 ms. Nothing moves on scroll and
 nothing loops. With `prefers-reduced-motion: reduce` there are no transitions or animations at all.
-The only planned exception is the game: a placed mark fades in over 120 ms, also off under reduced
-motion.
+The one exception is the game: a placed mark fades in over 120 ms, also off under reduced motion.
+Its highlights change colour like hover states.
 
 ## Components so far
 
@@ -109,6 +109,12 @@ motion.
   there is no tooltip.
 - **Prose:** `.prose` for Markdown and lists in running text: space between blocks, muted list
   markers.
+- **Game board:** above it, two option groups (side and strength, each strength with its budget
+  from the engine) and an outlined "New game" button. The board is nine boards of nine square
+  cells with hairline gaps, at most 30 rem wide. Marks are mono, X in the text colour, O in the
+  accent. The boards the visitor may play in get an accent border and tinted free cells, and the
+  last move an inset accent ring. A decided board shows its result in large type over its faded
+  cells. Below the board: the status line, and the simulation count in mono with tabular figures.
 
 ## What stays consistent (and what enforces it)
 

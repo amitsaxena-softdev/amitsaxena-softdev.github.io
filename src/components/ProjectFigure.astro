@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import type { ProjectFigureData } from '../lib/site';
 import BarChart from './BarChart.astro';
 import CompareImages from './CompareImages.astro';
+import GameBoard from './GameBoard.astro';
 
 interface Props {
   figure: ProjectFigureData;
@@ -48,6 +49,7 @@ const imageWidths = (width: number) =>
       labelledBy={captionId}
     />
   )}
+  {figure.type === 'game' && <GameBoard labels={figure.labels} release={figure.release} />}
   <figcaption class="figure__caption" id={captionId}>
     <span class="label">
       {label} {number}

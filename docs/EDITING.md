@@ -147,6 +147,19 @@ What you built, as paragraphs and lists. **Bold** and _italics_ work.
 The two images of a comparison must have the same size. Images must carry no camera or location
 data; screenshots and renders usually have none, and a test tells you if one does.
 
+### The game
+
+The game on the Ultimate Tic-Tac-Toe page is a figure of type `game`. Every text it shows or reads
+out to screen readers is under `labels` in that project's `index.md`. Texts with braces, such as
+`Board {board}`, keep their placeholders; the check names any that go missing.
+
+The playable engine is built from the game's repository at the commit in that file. After you
+change the game's engine or computer player and push the change:
+
+1. Put the new commit in `commit:` (`git rev-parse HEAD` in the game's repository).
+2. Run `npm run engine` (needs Git and a JDK, version 17 or newer). It rebuilds `engine/uttt.js`.
+3. Run `npm test`, then commit `engine/uttt.js` and `engine/uttt.json` with the page.
+
 ## Replace the CV
 
 1. Export the public version: English, city only, no phone number, no street address.

@@ -11,8 +11,9 @@ export default getViteConfig({
     coverage: {
       provider: 'v8',
       include: ['src/lib/**/*.ts', 'src/scripts/**/*.ts'],
-      // Reads content through astro:content; covered by the build and the dist tests.
-      exclude: ['src/lib/site.ts'],
+      // site.ts reads content through astro:content (covered by the build and the dist tests);
+      // the game's worker only connects the engine to its messages (covered by the browser tests).
+      exclude: ['src/lib/site.ts', 'src/scripts/game/worker.ts'],
       reporter: ['text', 'html'],
       thresholds: { lines: 95, functions: 95, branches: 90, statements: 95 },
     },

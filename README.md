@@ -20,6 +20,12 @@ All texts, links and files shown on the site live in `src/content/`. Layout and 
 contains personal content, so editing those files is enough. Step by step, with examples:
 [docs/EDITING.md](docs/EDITING.md).
 
+## The game engine
+
+`engine/uttt.js` is the Ultimate Tic-Tac-Toe engine, compiled from its Java repository with TeaVM at
+the commit its project page names. Rebuild it with `npm run engine`, which needs Git and a JDK,
+version 17 or newer.
+
 ## Tests
 
 ```bash

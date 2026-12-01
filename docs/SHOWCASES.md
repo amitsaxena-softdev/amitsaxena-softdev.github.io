@@ -35,3 +35,36 @@ SVG attribute such as `width="3.81%"`. An inline `style` would be blocked by the
 Policy. Every value is printed next to its bar, so the chart needs no tooltip. Code:
 `src/components/BarChart.astro` and `src/lib/chart.ts`. A test of the built site checks that the
 names, values and bar widths are exactly those in the content file.
+
+## Ultimate Tic-Tac-Toe: the Java engine in the browser
+
+The rules (`uttt.engine`) and the computer player (`uttt.ai`) are the game repository's own Java
+code. TeaVM, a compiler from Java bytecode to JavaScript, turns them into one JavaScript module
+of about 31 KB (12 KB compressed). The only Java written for the site is a small bridge,
+`engine/src/main/java/site/WebEngine.java`. It holds one game and offers five functions: start a
+game, play a move, let the computer think, describe the position as JSON, and list the levels.
+
+The search runs in a Web Worker, a separate thread of the browser, so the page keeps responding
+while the computer plays thousands of random games. The board sends the worker messages ("play
+cell 40", "think at Medium") and draws whatever position comes back. The engine checks every move,
+so the rules exist only once. The computer's search reports its count every 1,000 simulated games
+through a callback, a `SearchListener` in the game repository. The worker forwards each count to
+the page, which shows it live.
+
+The worker starts with the visitor's first move, so someone who only reads the page never
+downloads the engine. A new game ends the worker instead of asking it to stop, so a search for the
+old position can never place a mark on the new board. The desktop app interrupts its search thread
+for the same reason.
+
+The board is 81 HTML buttons in nine groups. Only one of them is in the tab order at a time: the
+arrow keys move between cells across board borders, and Enter or Space plays. Each cell has a name
+such as "Cell 5, X", each board "Board 3, won by O", and the status line ("The computer played
+board 5, cell 3, after 5,000 simulations") is announced by screen readers. The level budgets come
+from the engine at build time (`Difficulty.maxIterations()` and `timeLimit()`), so the page cannot
+drift from the code.
+
+How the browser version differs from the desktop app: `java.util.Random` instead of
+`SplittableRandom`, which TeaVM lacks; Hard has the same 1.5 s but runs fewer simulations in a
+browser (about 95,000 to 110,000 in V8 on a MacBook Air M1, against about 250,000 on the JVM);
+the board is HTML instead of Swing. Code: `src/components/GameBoard.astro`,
+`src/scripts/game/` and `engine/`; rebuild the engine with `npm run engine`.
