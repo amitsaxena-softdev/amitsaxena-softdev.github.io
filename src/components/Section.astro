@@ -1,0 +1,63 @@
+---
+/**
+ * A numbered section: a hairline above, then the number and heading. From 960 px the heading
+ * sits in the left three columns of the grid and the content in the other nine.
+ */
+interface Props {
+  /** Anchor of the section, e.g. "skills"; the heading gets the id "skills-title". */
+  id: string;
+  /** Position on the page, shown as 01, 02, … */
+  number: number;
+  title: string;
+}
+
+const { id, number, title } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class="section container" id={id} aria-labelledby={headingId}>
+  <div class="section__header">
+    <p class="label" aria-hidden="true">
+      {String(number).padStart(2, '0')}
+    </p>
+    <h2 class="section__title" id={headingId}>
+      {title}
+    </h2>
+  </div>
+  <div class="section__body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-block-start: var(--hairline) solid var(--color-rule);
+  }
+
+  .section__title {
+    margin-block-start: var(--space-2);
+  }
+
+  .section__body {
+    min-inline-size: 0;
+  }
+
+  @media (width >= 60rem) {
+    .section {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--space-6);
+      padding-block: var(--space-8);
+    }
+
+    .section__header {
+      grid-column: 1 / span 3;
+    }
+
+    .section__body {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

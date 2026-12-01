@@ -17,8 +17,8 @@ npm run preview    # serve dist/ locally
 ## Edit the content
 
 All texts, links and files shown on the site live in `src/content/`. Layout and styling code never
-contains personal content, so editing those files is enough. A step-by-step guide follows in
-`docs/EDITING.md`.
+contains personal content, so editing those files is enough. Step by step, with examples:
+[docs/EDITING.md](docs/EDITING.md).
 
 ## Tests
 
@@ -33,3 +33,4 @@ The testing strategy and what each test covers: [docs/TESTING.md](docs/TESTING.m
 
 - [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
 - [docs/DESIGN.md](docs/DESIGN.md): the design system
+- [docs/EDITING.md](docs/EDITING.md): how to change the content

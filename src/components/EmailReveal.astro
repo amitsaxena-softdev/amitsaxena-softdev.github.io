@@ -1,0 +1,54 @@
+---
+/**
+ * Shows the email address only when the visitor asks for it. The page carries the address
+ * encoded (src/lib/email.ts); pressing the button turns it into a mailto link
+ * (src/scripts/email.ts). Without scripts the button is hidden and a note takes its place.
+ */
+interface Props {
+  /** The address as `encodeAddress` returns it. */
+  encoded: string;
+  /** Text of the button. */
+  label: string;
+  /** Shown when the browser runs no scripts. */
+  noScript: string;
+}
+
+const { encoded, label, noScript } = Astro.props;
+---
+
+<span class="email-reveal" data-email={encoded}>
+  <button type="button" class="email-reveal__button">
+    {label}
+  </button>
+</span>
+<noscript>{noScript}</noscript>
+
+<script>
+  import { initEmailReveal } from '../scripts/email';
+
+  initEmailReveal();
+</script>
+
+<style>
+  .email-reveal {
+    display: none;
+  }
+
+  :global(html.js) .email-reveal {
+    display: inline;
+  }
+
+  .email-reveal__button {
+    padding: var(--space-1) var(--space-3);
+    border: var(--hairline) solid var(--color-accent);
+    border-radius: var(--radius-2);
+    background: transparent;
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .email-reveal__button:hover {
+    background: var(--color-accent-soft);
+  }
+</style>

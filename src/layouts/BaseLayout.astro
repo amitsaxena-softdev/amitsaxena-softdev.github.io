@@ -6,13 +6,13 @@
 import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import type { Site } from '../lib/schemas';
+import type { SiteData } from '../lib/site';
 import themeBootstrap from '../scripts/theme-bootstrap.js?raw';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 interface Props {
-  site: Site;
+  site: SiteData;
   title: string;
   description: string;
 }

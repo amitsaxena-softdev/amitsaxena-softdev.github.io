@@ -3,6 +3,34 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Home page content (step 2)
+
+**Decision:** The home page shows:
+
+- **Hero:** the hero text, then one sentence from the CV profile on where Amit is now, then the
+  availability line, links to the CV, GitHub and LinkedIn, and the portrait.
+- **Experience:** all four jobs, worded as in the public CV.
+- **Education:** the B.Sc. with the thesis (as in the 2026-11-30 entry) and the relevant courses
+  from the CV. The seminar is given its full name.
+- **Skills,** in four groups:
+  - "At work" (Generali)
+  - "In studies, projects and earlier jobs" (React, Node.js and MongoDB were used at Refactum)
+  - "Used lightly"
+  - "Languages"
+- **Contact:** email, LinkedIn, GitHub and the CV.
+
+The Generali entry leaves out the two numbers in the CV bullets ("four" pipelines, "five at a
+time"). The email address is shown only when a visitor presses a button. `site.yaml` stores it in
+two parts, so the repository contains no plain address either. The CV stays in `src/content/cv/`;
+a small route serves it unchanged at `/CV_Amit_Saxena.pdf`. `npm run photo` prepares the
+portrait: centred square, at most 800 px, all metadata removed. The site shows it at 160 px as
+WebP: 3 KB, or 8 KB on high-density screens.
+**Why:** The content comes from the public CV and Amit's answers. Generali gets no numbers at all.
+Readers get the essentials (who, where now, what next) before scrolling. The email protection
+also covers the public repository.
+**To confirm with Amit:** the downloadable CV still contains "four document ingestion pipelines" and
+"five at a time", which the site leaves out.
+
 ## 2026-12-01 — Node 26 LTS
 
 **Decision:** Node 26 LTS locally and in CI (`.nvmrc`), in place of Node 24. `engines` in

@@ -1,0 +1,7 @@
+title: Student Assistant, Full-Stack Web Development
+organisation: Refactum
+location: Kaiserslautern, Germany
+start: 2024-07
+end: 2024-09
+points:
+  - Built and extended a web application for viewing 3D CAD models (React, Node.js, MongoDB, Three.js)

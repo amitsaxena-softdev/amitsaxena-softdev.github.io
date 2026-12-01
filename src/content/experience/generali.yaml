@@ -1,0 +1,14 @@
+# One file per job; the site lists jobs newest first by start month.
+# Generali is confidential: describe the work at CV level, with no numbers at all.
+title: Working Student, Data Analytics & AI
+organisation: Generali Deutschland AG
+location: Saarbrücken, Germany
+start: 2025-10
+endText: present
+points:
+  - Rebuilt document ingestion pipelines for the internal RAG platform, including redesigned data models (Python, Pydantic)
+  - Fixed chunk-to-page mapping for PDFs by matching chunks line by line against page bounding boxes instead of whole chunks, enabling traceable source references
+  - 'Built step-level caching for the pipeline: reruns reuse intermediate results, saving run time and LLM API calls'
+  - Processed documents concurrently, substantially reducing run time
+  - Developed a reusable LLM gateway module for centralised access to LLM APIs
+  - Integrated the pipelines with AWS Lambda and Amazon EventBridge Scheduler

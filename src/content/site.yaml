@@ -17,6 +17,41 @@ hero:
   headline: >-
     I build AI applications and the engineering underneath them: data pipelines,
     LLM integrations, search algorithms and evaluation.
+  intro: >-
+    Final-year Computer Science student at Saarland University and, since October 2025,
+    Working Student in Data Analytics & AI at Generali Deutschland.
+  availability: >-
+    Looking for a full-time role in AI/ML or software engineering from April 2027,
+    part-time before that. Germany or remote.
+
+# The portrait in the hero. To replace it, run: npm run photo -- path/to/photo.jpg
+photo:
+  src: ./photo/portrait.jpg
+  alt: Portrait of Amit Saxena
+
+# The CV that visitors download. Its file name is also the name of the download.
+cv:
+  file: ./cv/CV_Amit_Saxena.pdf
+  label: CV (PDF)
+
+# Section headings on the home page.
+sections:
+  experience: Experience
+  education: Education
+  skills: Skills
+  contact: Contact
+
+contact:
+  text: Write to me by email, or find me on LinkedIn and GitHub.
+  # Stored in two parts and put together in the visitor's browser when they ask for it,
+  # so neither the pages nor this file contain the address in a form harvesters look for.
+  email:
+    user: amitsaxena.softdev
+    domain: gmail.com
+  # The button that shows the address.
+  reveal: Show email address
+  # Shown instead of the button when the browser runs no scripts.
+  noScript: Turn on JavaScript to see the email address, or find it in the CV.
 
 links:
   github: https://github.com/amitsaxena-softdev
@@ -28,3 +63,7 @@ labels:
   skipToContent: Skip to content
   themeToggle: Dark theme
   source: Source code
+  email: Email
+  linkedin: LinkedIn
+  github: GitHub
+  cv: CV

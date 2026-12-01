@@ -1,0 +1,9 @@
+# One file per degree, in the same format as a job.
+title: B.Sc. Computer Science
+organisation: Saarland University
+location: Saarbrücken, Germany
+start: 2022-10
+endText: expected spring 2027
+points:
+  - "Bachelor's thesis (in preparation): a fair scheduling algorithm for a GPU cluster that several institutions at the university share, supervised by Prof. Dr. Holger Hermanns"
+  - 'Relevant courses: Machine Learning, Trustworthy Machine Learning, Statistics with R, Big Data Engineering, Seminar on Generative AI for Creativity'

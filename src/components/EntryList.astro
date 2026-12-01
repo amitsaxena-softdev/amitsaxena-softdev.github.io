@@ -1,0 +1,100 @@
+---
+/**
+ * Jobs or degrees, in the order given: title, period, organisation and place, then the points.
+ * Months show as "Oct 2025" and carry machine-readable dates in <time>.
+ */
+import { formatMonth } from '../lib/dates';
+import type { EntryData } from '../lib/schemas';
+
+interface Props {
+  entries: EntryData[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol class="entries">
+  {entries.map((entry) => (
+    <li class="entry">
+      <h3 class="entry__title">{entry.title}</h3>
+      <p class="entry__where">
+        {entry.organisation}, {entry.location}
+      </p>
+      <p class="entry__when">
+        <time datetime={entry.start}>{formatMonth(entry.start)}</time>
+        {' – '}
+        {entry.end ? <time datetime={entry.end}>{formatMonth(entry.end)}</time> : entry.endText}
+      </p>
+      <ul class="entry__points">
+        {entry.points.map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .entries {
+    display: grid;
+    gap: var(--space-7);
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-areas:
+      'title'
+      'where'
+      'when'
+      'points';
+    row-gap: var(--space-1);
+  }
+
+  .entry__title {
+    grid-area: title;
+  }
+
+  .entry__where {
+    grid-area: where;
+    color: var(--color-muted);
+  }
+
+  .entry__when {
+    grid-area: when;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  .entry__points {
+    grid-area: points;
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+    padding-inline-start: var(--space-5);
+    list-style-type: disc;
+  }
+
+  .entry__points li::marker {
+    color: var(--color-muted);
+  }
+
+  @media (width >= 40rem) {
+    .entry {
+      grid-template-areas:
+        'title when'
+        'where where'
+        'points points';
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-5);
+    }
+
+    .entry__when {
+      padding-block-start: var(--space-1);
+      text-align: end;
+    }
+  }
+</style>

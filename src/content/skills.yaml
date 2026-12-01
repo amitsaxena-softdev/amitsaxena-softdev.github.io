@@ -1,0 +1,34 @@
+# Skills in groups, shown in this order. Say honestly where each one was used.
+groups:
+  - name: At work
+    items:
+      - Python
+      - RAG
+      - OpenAI API
+      - Pydantic
+      - FastAPI
+      - AWS Lambda
+      - Amazon EventBridge Scheduler
+  - name: In studies, projects and earlier jobs
+    items:
+      - Java
+      - TypeScript
+      - JavaScript
+      - React
+      - Node.js
+      - MongoDB
+      - SQL
+      - pandas
+      - NumPy
+      - R (basics)
+      - Git
+  - name: Used lightly
+    items:
+      - LangChain
+      - Docker
+      - Linux
+  - name: Languages
+    items:
+      - German (fluent, TestDaF)
+      - English (fluent)
+      - Hindi (native)

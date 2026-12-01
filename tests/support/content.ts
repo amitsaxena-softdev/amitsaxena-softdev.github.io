@@ -1,5 +1,6 @@
+import type { z } from 'astro/zod';
 import { parse } from 'yaml';
-import { siteSchema, type Site } from '../../src/lib/schemas';
+import { entrySchema, siteSchema, type EntryData, type Site } from '../../src/lib/schemas';
 import { fromRoot, read, relative, walk } from './files';
 
 export const contentDir = fromRoot('src/content');
@@ -8,6 +9,29 @@ export const readYaml = (file: string): unknown => parse(read(file));
 
 /** src/content/site.yaml, validated with the same schema the build uses. */
 export const loadSite = (): Site => siteSchema.parse(readYaml(fromRoot('src/content/site.yaml')));
+
+/** The YAML files in a content folder such as "experience", sorted by name. */
+export const yamlFiles = (folder: string): string[] =>
+  walk(fromRoot('src/content', folder))
+    .filter((file) => /\.ya?ml$/.test(file))
+    .sort();
+
+/** The jobs or degrees, each validated with the schema the build uses. */
+export const loadEntries = (
+  folder: 'experience' | 'education',
+): Array<{ file: string; data: EntryData }> =>
+  yamlFiles(folder).map((file) => ({
+    file: relative(file),
+    data: entrySchema.parse(readYaml(file)),
+  }));
+
+/** The messages a schema reports for a value, each starting with the path of the problem. */
+export function problems(schema: z.ZodType, value: unknown): string[] {
+  const result = schema.safeParse(value);
+  return result.success
+    ? []
+    : result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+}
 
 export interface ContentText {
   /** Content file, relative to the repository root. */

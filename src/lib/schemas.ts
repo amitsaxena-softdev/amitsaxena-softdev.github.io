@@ -7,31 +7,132 @@ import { z } from 'astro/zod';
 
 const https = (hostname: RegExp) => z.url({ protocol: /^https$/, hostname });
 
-/** src/content/site.yaml: texts and links used across the whole site. */
-export const siteSchema = z.strictObject({
-  name: z.string().min(1),
-  lang: z.literal('en'),
-  seo: z.strictObject({
-    title: z.string().min(10).max(70, 'seo.title must be at most 70 characters'),
-    description: z
-      .string()
-      .min(50, 'seo.description must be at least 50 characters')
-      .max(160, 'seo.description must be at most 160 characters, or search results cut it off'),
-  }),
-  hero: z.strictObject({
-    eyebrow: z.string().min(1),
-    headline: z.string().min(20).max(200),
-  }),
-  links: z.strictObject({
-    github: https(/^github\.com$/),
-    linkedin: https(/^(www\.)?linkedin\.com$/),
-    source: https(/^github\.com$/),
-  }),
-  labels: z.strictObject({
-    skipToContent: z.string().min(1),
-    themeToggle: z.string().min(1),
-    source: z.string().min(1),
-  }),
-});
+const MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+
+/** A month written as YYYY-MM, for example 2025-10. */
+export const yearMonth = z.string().regex(MONTH, 'write months as YYYY-MM, for example 2025-10');
+
+/** A file inside src/content, written relative to it, such as ./photo/your-photo.jpg. */
+const contentFile = (extension: string, example: string) =>
+  z
+    .string()
+    .regex(
+      new RegExp(`^\\./(?:[\\w-]+/)*[\\w-]+\\.(?:${extension})$`, 'i'),
+      `must be a file inside src/content, written like ${example}`,
+    );
+
+/** The photo as written in site.yaml. The build swaps this for Astro's `image()` check. */
+export const photoPath = contentFile('jpe?g', './photo/your-photo.jpg');
+
+/**
+ * src/content/site.yaml: texts and links used across the whole site. `photoSource` checks the
+ * photo path: the build passes Astro's `image()`, which also loads the image; the tests pass
+ * `photoPath`.
+ */
+export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: PhotoSource) {
+  return z.strictObject({
+    name: z.string().min(1),
+    lang: z.literal('en'),
+    seo: z.strictObject({
+      title: z.string().min(10).max(70, 'seo.title must be at most 70 characters'),
+      description: z
+        .string()
+        .min(50, 'seo.description must be at least 50 characters')
+        .max(160, 'seo.description must be at most 160 characters, or search results cut it off'),
+    }),
+    hero: z.strictObject({
+      eyebrow: z.string().min(1),
+      headline: z.string().min(20).max(200),
+      intro: z.string().min(20).max(300),
+      availability: z.string().min(20).max(200),
+    }),
+    photo: z.strictObject({
+      src: photoSource,
+      alt: z.string().min(5, 'photo.alt describes the photo for people who cannot see it'),
+    }),
+    cv: z.strictObject({
+      file: contentFile('pdf', './cv/CV_First_Last.pdf'),
+      label: z.string().min(1),
+    }),
+    sections: z.strictObject({
+      experience: z.string().min(1),
+      education: z.string().min(1),
+      skills: z.string().min(1),
+      contact: z.string().min(1),
+    }),
+    contact: z.strictObject({
+      text: z.string().min(10),
+      email: z.strictObject({
+        user: z.string().regex(/^[\w.+-]+$/, 'contact.email.user is the part before the @'),
+        domain: z
+          .string()
+          .regex(
+            /^[\w-]+(?:\.[\w-]+)+$/,
+            'contact.email.domain is the part after the @, such as example.com',
+          ),
+      }),
+      reveal: z.string().min(1),
+      noScript: z.string().min(1),
+    }),
+    links: z.strictObject({
+      github: https(/^github\.com$/),
+      linkedin: https(/^(www\.)?linkedin\.com$/),
+      source: https(/^github\.com$/),
+    }),
+    labels: z.strictObject({
+      skipToContent: z.string().min(1),
+      themeToggle: z.string().min(1),
+      source: z.string().min(1),
+      email: z.string().min(1),
+      linkedin: z.string().min(1),
+      github: z.string().min(1),
+      cv: z.string().min(1),
+    }),
+  });
+}
+
+/** site.yaml as the tests read it: the photo is a path. */
+export const siteSchema = siteSchemaWith(photoPath);
 
 export type Site = z.infer<typeof siteSchema>;
+
+/**
+ * One job (src/content/experience/*.yaml) or one degree (src/content/education/*.yaml).
+ * It ends either in a month (`end`) or with a text such as "present" (`endText`).
+ */
+export const entrySchema = z
+  .strictObject({
+    title: z.string().min(2),
+    organisation: z.string().min(2),
+    location: z.string().min(2),
+    start: yearMonth,
+    end: yearMonth.optional(),
+    endText: z.string().min(1).optional(),
+    points: z.array(z.string().min(10)).min(1, 'add at least one point'),
+  })
+  .refine((entry) => (entry.end === undefined) !== (entry.endText === undefined), {
+    message: 'give either end (a month, YYYY-MM) or endText (for example "present"), not both',
+    path: ['end'],
+  })
+  // Zod runs this check even when a month is malformed; compare only two valid months, so a
+  // typo in one month gives one message, not two.
+  .refine(({ start, end }) => !end || !MONTH.test(start) || !MONTH.test(end) || end >= start, {
+    message: 'end must not be before start',
+    path: ['end'],
+  });
+
+export type EntryData = z.infer<typeof entrySchema>;
+
+/** src/content/skills.yaml: skills in named groups, shown in the order of the file. */
+export const skillsSchema = z.strictObject({
+  groups: z
+    .array(
+      z.strictObject({
+        name: z.string().min(2),
+        items: z.array(z.string().min(1)).min(1, 'a group needs at least one skill'),
+      }),
+    )
+    .min(1),
+});
+
+export type Skills = z.infer<typeof skillsSchema>;
