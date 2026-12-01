@@ -3,6 +3,50 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Deployment, GitHub flow and weekly checks (step 8)
+
+**Decision:**
+
+- **GitHub flow, no develop branch** (Amit's choice): `main` is the live site. Every change starts
+  on a short-lived branch (`feat/`, `fix/`, `docs/`, `ci/`) and reaches `main` through a pull
+  request.
+- **Deployment:** the last job in `ci.yml`, `deploy`.
+  - It runs only on `main`, and only after every other job has passed.
+  - It publishes the `dist/` artifact those jobs tested, with GitHub's own Pages actions; it does
+    not build again.
+  - It is the only job with more than read access: it may deploy to Pages, nothing else.
+  - On `main`, a newer push waits instead of cancelling the running workflow, so a deployment
+    never stops halfway.
+  - The `github-pages` environment accepts deployments from `main` only (set on GitHub).
+- **Protecting main:** a ruleset, kept in `.github/rulesets/main.json`. It requires a pull request
+  and the six CI checks, and blocks force pushes and deletion. It requires no approval, since Amit
+  is the only contributor, and nobody may bypass it. Amit applies it on GitHub; a test keeps its
+  list of checks equal to the CI jobs, because a required check that never reports would block
+  every merge.
+- **Weekly checks** (`weekly.yml`, Mondays 06:17 UTC, and on demand) for what can break without a
+  commit:
+  - links to other websites (`npm run check:links`); LinkedIn's status 999 and any 429 count as
+    "unchecked", since those sites refuse automated requests
+  - `npm audit`, which fails on high or critical findings. On this date it reported three
+    moderate ones, in `minimatch` inside the lint plugin `eslint-plugin-jsx-a11y-x`; that code
+    only runs during linting, and the suggested fix is a breaking downgrade, so they stay for now
+  - a rebuild of the game engine with Temurin JDK 25, the version of the committed build, which
+    must equal `engine/uttt.js` byte for byte
+- **Actions:** GitHub's own (`actions/…`) only, at released major versions; a test enforces it.
+
+**Why:** one person works on the site, with no release schedule and no staging site, so a
+`develop` branch would only add a second merge to every change. Branches with full checks and pull
+requests give the same safety. Publishing the tested artifact means the site online is exactly the
+build that passed every check.
+
+**Rejected:**
+
+- A `develop` branch (git flow): it suits teams with scheduled releases and a staging site.
+- Publishing through a `gh-pages` branch: the workflow would commit to the repository, and only
+  Amit commits.
+- Building again in the deploy job: the published files could differ from the tested ones.
+- Third-party actions, and Dependabot pull requests to update action versions (bot commits).
+
 ## 2026-12-01 — Link previews, icons, sitemap, 404 (step 7, without the legal pages)
 
 **Decision:**
