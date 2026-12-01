@@ -1,32 +1,201 @@
 ---
+import { Image } from 'astro:assets';
+import EmailReveal from '../components/EmailReveal.astro';
+import EntryList from '../components/EntryList.astro';
+import Section from '../components/Section.astro';
+import SkillGroups from '../components/SkillGroups.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getSite } from '../lib/site';
+import { encodeAddress } from '../lib/email';
+import { getEntries, getSite, getSkills } from '../lib/site';
+import { displayUrl, fileName } from '../lib/urls';
 
 const site = await getSite();
+const [jobs, degrees, skills] = await Promise.all([
+  getEntries('experience'),
+  getEntries('education'),
+  getSkills(),
+]);
+
+const cvUrl = `/${fileName(site.cv.file)}`;
+const email = encodeAddress(site.contact.email.user, site.contact.email.domain);
+
+/** Sections in page order; their numbers follow from it. */
+const order = ['experience', 'education', 'skills', 'contact'] as const;
+const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
 ---
 
 <BaseLayout site={site} title={site.seo.title} description={site.seo.description}>
   <section class="hero container" aria-labelledby="hero-title">
-    <p class="label">{site.hero.eyebrow}</p>
-    <h1 id="hero-title" class="hero__title">
-      {site.name}
-    </h1>
-    <p class="hero__lead">{site.hero.headline}</p>
+    <div class="hero__text">
+      <p class="label">{site.hero.eyebrow}</p>
+      <h1 id="hero-title" class="hero__title">
+        {site.name}
+      </h1>
+      <p class="hero__lead">{site.hero.headline}</p>
+      <p>{site.hero.intro}</p>
+      <p>{site.hero.availability}</p>
+      <ul class="hero__links">
+        <li>
+          <a class="hero__cv" href={cvUrl}>
+            {site.cv.label}
+          </a>
+        </li>
+        <li>
+          <a href={site.links.github}>{site.labels.github}</a>
+        </li>
+        <li>
+          <a href={site.links.linkedin}>{site.labels.linkedin}</a>
+        </li>
+      </ul>
+    </div>
+    <Image
+      class="hero__photo"
+      src={site.photo.src}
+      alt={site.photo.alt}
+      width={160}
+      densities={[1, 2]}
+      loading="eager"
+    />
   </section>
+
+  <Section id="experience" number={numberOf('experience')} title={site.sections.experience}>
+    <EntryList entries={jobs} />
+  </Section>
+
+  <Section id="education" number={numberOf('education')} title={site.sections.education}>
+    <EntryList entries={degrees} />
+  </Section>
+
+  <Section id="skills" number={numberOf('skills')} title={site.sections.skills}>
+    <SkillGroups groups={skills.groups} />
+  </Section>
+
+  <Section id="contact" number={numberOf('contact')} title={site.sections.contact}>
+    <p>{site.contact.text}</p>
+    <dl class="contact">
+      <div class="contact__row">
+        <dt class="label">{site.labels.email}</dt>
+        <dd>
+          <EmailReveal
+            encoded={email}
+            label={site.contact.reveal}
+            noScript={site.contact.noScript}
+          />
+        </dd>
+      </div>
+      <div class="contact__row">
+        <dt class="label">{site.labels.linkedin}</dt>
+        <dd>
+          <a href={site.links.linkedin}>{displayUrl(site.links.linkedin)}</a>
+        </dd>
+      </div>
+      <div class="contact__row">
+        <dt class="label">{site.labels.github}</dt>
+        <dd>
+          <a href={site.links.github}>{displayUrl(site.links.github)}</a>
+        </dd>
+      </div>
+      <div class="contact__row">
+        <dt class="label">{site.labels.cv}</dt>
+        <dd>
+          <a href={cvUrl}>{fileName(site.cv.file)}</a>
+        </dd>
+      </div>
+    </dl>
+  </Section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding-block: var(--space-9) var(--space-8);
+    display: grid;
+    grid-template-areas:
+      'photo'
+      'text';
+    gap: var(--space-6);
+    align-items: start;
+    padding-block: var(--space-8);
+  }
+
+  .hero__text {
+    grid-area: text;
+    display: grid;
+    gap: var(--space-4);
   }
 
   .hero__title {
-    margin-block: var(--space-3) var(--space-5);
+    margin-block-end: var(--space-2);
   }
 
   .hero__lead {
     max-inline-size: 34ch;
     font-size: var(--step-2);
     line-height: var(--leading-snug);
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-block-start: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__cv {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border: var(--hairline) solid var(--color-accent);
+    border-radius: var(--radius-2);
+    text-decoration-line: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__cv:hover {
+    background: var(--color-accent-soft);
+  }
+
+  .hero__photo {
+    grid-area: photo;
+    inline-size: 7rem;
+    block-size: auto;
+    border: var(--hairline) solid var(--color-rule);
+    border-radius: var(--radius-2);
+  }
+
+  .contact {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-5);
+  }
+
+  .contact__row {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .contact__row dd {
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 40rem) {
+    .contact__row {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (width >= 60rem) {
+    .hero {
+      grid-template-areas: 'text photo';
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-8);
+      padding-block: var(--space-9) var(--space-8);
+    }
+
+    .hero__photo {
+      inline-size: 10rem;
+    }
   }
 </style>

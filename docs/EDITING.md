@@ -1,0 +1,125 @@
+# Editing the site
+
+Everything the site says about you lives in `src/content/`. You never need to touch layout or
+styling code to change a text, a job, a skill, the CV or the photo.
+
+## Where things are
+
+| What                                                                                   | File                                |
+| -------------------------------------------------------------------------------------- | ----------------------------------- |
+| Name, hero text, availability, contact, links, section headings, CV and photo settings | `src/content/site.yaml`             |
+| Jobs, one file each                                                                    | `src/content/experience/*.yaml`     |
+| Degrees, one file each                                                                 | `src/content/education/*.yaml`      |
+| Skills                                                                                 | `src/content/skills.yaml`           |
+| The CV that visitors download                                                          | `src/content/cv/CV_Amit_Saxena.pdf` |
+| The photo                                                                              | `src/content/photo/portrait.jpg`    |
+
+## See your change
+
+```bash
+npm run dev
+```
+
+Open http://localhost:4321. The page updates when you save a file. If a file has a mistake, the
+page shows an error that names the file and the field, for example
+`start: write months as YYYY-MM, for example 2025-10`.
+
+Before you commit, run the quick checks (a few seconds):
+
+```bash
+npm run check && npm test
+```
+
+## Change a text
+
+Open `src/content/site.yaml` and edit the text after the colon. Long texts start with `>-` and
+continue on the following lines, indented:
+
+```yaml
+hero:
+  availability: >-
+    Looking for a full-time role in AI/ML or software engineering from April 2027,
+    part-time before that. Germany or remote.
+```
+
+## Add, change or remove a job
+
+Each job is one file in `src/content/experience/`. To add one, copy an existing file, give it a
+new name (lower case, with hyphens, ending in `.yaml`) and change the values:
+
+```yaml
+title: Working Student, Data Analytics & AI
+organisation: Example GmbH
+location: Saarbrücken, Germany
+start: 2026-04
+endText: present
+points:
+  - What you did, in one line
+  - Another thing you did
+```
+
+- Months are written `YYYY-MM`: `2026-04` is April 2026.
+- A job that has ended gets `end: 2026-09` instead of `endText`. Use one of the two, not both.
+- Put a point in quotes if it contains a colon followed by a space:
+  `- "Caching: reruns reuse results"`.
+- The order on the page comes from `start`: the latest job is shown first.
+
+To remove a job, delete its file.
+
+Generali is confidential: keep its points at CV level and without numbers. A test fails if a digit
+appears in the Generali entry.
+
+## Degrees
+
+Files in `src/content/education/` work exactly like jobs: `title` is the degree, `organisation`
+the university, and `endText` can say something like `expected spring 2027`.
+
+## Skills
+
+`src/content/skills.yaml` lists groups in the order they appear. Add a skill as a new line under
+`items`, or add a group:
+
+```yaml
+groups:
+  - name: At work
+    items:
+      - Python
+      - RAG
+```
+
+Skills you have only used a little belong in the `Used lightly` group.
+
+## Replace the CV
+
+1. Export the public version: English, city only, no phone number, no street address.
+2. Save it as `src/content/cv/CV_Amit_Saxena.pdf`, replacing the old file.
+
+The site serves it at `/CV_Amit_Saxena.pdf`. To use another file name, change `cv.file` in
+`site.yaml`; the name stays in the form `CV_First_Last.pdf`, and it is also the name visitors see
+when they download it.
+
+## Replace the photo
+
+Use a square-ish photo at least 400 × 400 pixels, then run:
+
+```bash
+npm run photo -- ~/Downloads/new-photo.jpg
+```
+
+This crops it to a centred square, scales it to at most 800 × 800 pixels and removes everything a
+photo carries besides the picture: camera data, GPS location, editing history. It saves the result
+where `photo.src` in `site.yaml` points. If the new photo shows something different, update
+`photo.alt`, the description for people who cannot see it.
+
+A test fails if the photo in `src/content/photo/` still contains metadata, so always add photos
+with `npm run photo`.
+
+## Email address
+
+`contact.email` in `site.yaml` holds the address in two parts, the text before the `@` (`user`)
+and the text after it (`domain`). The site puts them together only when a visitor presses
+"Show email address", so address harvesters find no address in the pages or in the repository.
+
+## When you are done
+
+Commit as usual. CI runs every check on GitHub, and a failing check names the file and the rule.

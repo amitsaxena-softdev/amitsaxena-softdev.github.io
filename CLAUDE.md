@@ -22,15 +22,16 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 | `npm run test:e2e`        | Browser tests in 3 engines + 2 phones (`npx playwright install` once) |
 | `npm run test:lighthouse` | Lighthouse on every page, mobile and desktop, each score at least 95  |
 | `npm run verify`          | Everything CI runs, in order                                          |
+| `npm run photo -- <file>` | New portrait: square, at most 800 px, all metadata removed            |
 
 ## Structure
 
-- `src/content/`: all personal content (YAML and Markdown). The only place to edit texts, dates, links and numbers.
+- `src/content/`: all personal content (YAML and Markdown), plus the CV (`cv/`) and the photo (`photo/`). The only place to edit texts, dates, links and numbers. Guide for Amit: [docs/EDITING.md](docs/EDITING.md).
 - `src/lib/schemas.ts`: Zod schemas for the content, used by `src/content.config.ts` and the tests.
 - `src/components/`, `src/layouts/`, `src/pages/`: presentation only; content arrives through collections and props.
 - `src/styles/tokens.css`: design tokens; `src/styles/global.css`: base styles; `src/scripts/`: browser scripts.
 - `tests/`: `unit`, `components`, `content`, `repo` (Vitest), `dist` (built site), `e2e` (Playwright).
-- `docs/`: decisions, design system and testing strategy (links below).
+- `docs/`: decisions, design system, testing strategy (links below) and the editing guide.
 
 ## Rules (non-negotiable)
 
@@ -39,7 +40,7 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 - **Honesty:** only facts from Amit's CV or Amit's answers (recorded in [docs/DECISIONS.md](docs/DECISIONS.md)). Never invent metrics, titles, clients, awards or results; ask for a number, and write without one if there is none. Plain, specific language: no buzzwords, no exclamation marks. Skills used lightly are labelled as such.
 - **Generali is confidential:** describe the work only at CV level, with no numbers, internal system names, architecture, screenshots or data. The title is "Working Student", never "AI Engineer".
 - **Benchmark:** never use the "47 % hallucination rate"; most of those cases are loops inside `exec` strings or comprehensions.
-- **Privacy:** no phone number; no street address except on the Impressum page (Amit's choice); the email address never appears as plain text in HTML; no cookies, tracking or third-party requests (fonts are self-hosted).
+- **Privacy:** no phone number; no street address except on the Impressum page (Amit's choice); the email address never appears as plain text in HTML or in the repository (`site.yaml` keeps it in two parts; a script joins them on click); no cookies, tracking or third-party requests (fonts are self-hosted).
 - **Projects:** describe what each repository actually does, with honest limits. Ask Amit before featuring a repository. Treat the project repositories as read-only unless Amit asks for a change.
 - **Content stays separate from design:** no personal text, dates, links or numbers in components, layouts, pages, styles or scripts (`tests/repo/separation.test.ts` enforces this).
 - **Keep this file and `docs/` current:** update them in the same step as any change they describe, and tell Amit what changed.

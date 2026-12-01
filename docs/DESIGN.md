@@ -81,6 +81,18 @@ motion.
   says whether the dark theme is on. Hidden until scripts run, because it would do nothing without them.
 - **Footer:** year, name and the link to the site's source code, in mono.
 - **Label:** `.label`, the mono line above headings.
+- **Hero:** place label, name, hero text in `--step-2`, then the intro, the availability line and
+  the links. The CV link is an outlined button. The portrait is square with a hairline border:
+  112 px wide on phones and above the text; 160 px from 960 px, to the right of it.
+- **Section:** a hairline above, a numbered label (01, 02, …, hidden from screen readers) and the
+  `h2`. From 960 px the heading takes the left 3 of 12 columns and the content the other 9.
+- **Entry list:** jobs and degrees. The title and the dates share a line from 640 px; dates are mono
+  with tabular figures. The organisation and place are muted, and the points are a list with
+  muted markers.
+- **Skill groups:** a definition list; group names as labels, skills in a wrapping row.
+- **Email button:** an outlined accent button. Pressing it replaces it with the mailto link and
+  moves the focus there. Without scripts it is hidden and a note takes its place.
+- **Contact list:** a mono label column and the value, stacked on phones.
 
 ## What stays consistent (and what enforces it)
 

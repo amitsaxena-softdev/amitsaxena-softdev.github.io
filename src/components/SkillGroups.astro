@@ -1,0 +1,43 @@
+---
+/** Skills in named groups: a definition list, with each group's skills as a list. */
+interface Props {
+  groups: Array<{ name: string; items: string[] }>;
+}
+
+const { groups } = Astro.props;
+---
+
+<dl class="skills">
+  {groups.map((group) => (
+    <div class="skills__group">
+      <dt class="label">{group.name}</dt>
+      <dd>
+        <ul class="skills__items">
+          {group.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .skills {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .skills__group {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .skills__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+</style>

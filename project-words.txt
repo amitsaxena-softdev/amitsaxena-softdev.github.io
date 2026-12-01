@@ -41,3 +41,10 @@ lighthouseci
 Autodiscover
 rrggbb
 ETIMEDOUT
+Dillingen
+Kaiserslautern
+nach
+IPTC
+mozjpeg
+labelledby
+nums
