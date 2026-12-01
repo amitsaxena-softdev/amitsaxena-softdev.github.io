@@ -19,6 +19,7 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 | `npm run check`           | Type check, including content schemas                                  |
 | `npm test`                | Unit, component, content and repository tests (Vitest)                 |
 | `npm run test:dist`       | Checks of the built site; run after `build`                            |
+| `npm run check:links`     | Asks every link to another website in `dist/` for an answer (weekly)   |
 | `npm run test:e2e`        | Browser tests in 3 engines + 2 phones (`npx playwright install` once)  |
 | `npm run test:lighthouse` | Lighthouse on every page, mobile and desktop, each score at least 95   |
 | `npm run verify`          | Everything CI runs, in order                                           |
@@ -60,8 +61,16 @@ Details: [docs/DESIGN.md](docs/DESIGN.md).
 ## Hosting and deployment
 
 Repository `amitsaxena-softdev/amitsaxena-softdev.github.io`, served by GitHub Pages at the domain
-root. `.github/workflows/ci.yml` runs every check on every push. The deploy job (publish `dist/` to
-Pages only after all checks pass) is added in build step 8.
+root. GitHub flow, no develop branch: `main` is the live site; every change is a short-lived branch
+(`feat/`, `fix/`, `docs/`, `ci/`) merged by pull request.
+
+- `.github/workflows/ci.yml` runs every check on every push. On `main`, its `deploy` job then
+  publishes the `dist/` artifact the checks tested; it is the only job allowed to write.
+- `.github/rulesets/main.json` protects `main` (pull requests with the six checks passed, no force
+  push, no deletion); Amit applies it on GitHub. Renaming a CI job means updating it too
+  (`tests/repo/workflows.test.ts` fails otherwise).
+- `.github/workflows/weekly.yml` checks links to other websites, `npm audit` and the engine
+  rebuild every Monday. Details: [docs/TESTING.md](docs/TESTING.md#weekly-checks).
 
 ## Notes for coding sessions
 
@@ -71,6 +80,9 @@ Pages only after all checks pass) is added in build step 8.
 - Playwright's Firefox build does not launch on this Mac; CI covers Firefox. Locally, run the other
   projects (see [docs/TESTING.md](docs/TESTING.md#troubleshooting)).
 - A repository inside an iCloud-synced folder (Desktop, Documents) can stall builds and tests.
+- Start a branch with `git switch -c <branch> --no-track origin/main`: a branch that tracks
+  `origin/main` makes a plain `git push` fail. Amit's `git push -u origin HEAD` then creates it on
+  GitHub.
 
 ## Quality bar
 

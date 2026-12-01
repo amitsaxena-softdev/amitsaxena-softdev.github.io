@@ -208,4 +208,12 @@ and the text after it (`domain`). The site puts them together only when a visito
 
 ## When you are done
 
-Commit as usual. CI runs every check on GitHub, and a failing check names the file and the rule.
+`main` is the live site, and changes reach it through a pull request:
+
+1. Work on a new branch, for example `git switch -c fix/cv-dates` (`feat/…` for something new).
+2. Run the quick checks above, commit, and push the branch: `git push -u origin HEAD`.
+3. Open a pull request on GitHub. CI runs every check, and a failing check names the file and the
+   rule.
+4. Merge when all checks pass. CI checks `main` once more and then publishes the site, about five
+   minutes after the merge. If a check fails there, nothing is published and the previous
+   version stays online.

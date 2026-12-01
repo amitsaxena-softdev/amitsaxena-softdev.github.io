@@ -49,7 +49,14 @@ export function loadPages(): Page[] {
     .sort()
     .map((file) => {
       const html = read(file);
-      return { file, url: urlPathOf(file), html, $: cheerio.load(html) };
+      // Parsed as a browser without scripts would, so that the contents of <noscript> are
+      // elements too (otherwise its links would escape the link and new-tab checks).
+      return {
+        file,
+        url: urlPathOf(file),
+        html,
+        $: cheerio.load(html, { scriptingEnabled: false }),
+      };
     });
 }
 
