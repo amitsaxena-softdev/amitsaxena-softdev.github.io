@@ -3,6 +3,17 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Node 26 LTS
+
+**Decision:** Node 26 LTS locally and in CI (`.nvmrc`), in place of Node 24. `engines` in
+`package.json` asks for 26.3 or newer, the oldest Node 26 release that every development tool
+supports (the Astro ESLint plugin sets this limit); `@types/node` follows Node 26.
+**Why:** Node 26 became the LTS line on 2026-10-28 and is supported until April 2029. Node 24 now
+gets only critical and security fixes, until April 2028. The machine already runs Node 26, so the
+machine and CI use the same version.
+**Rejected:** installing Node 24 on the machine to match CI: an older line, and the Firefox launch
+error on the Mac (see [TESTING.md](TESTING.md#troubleshooting)) is the same with Node 24 and 26.
+
 ## 2026-11-30 — Testing and CI/CD are part of the foundation
 
 **Decision:** Eight layers of automated checks from step 1, run by CI on every push: static checks,
@@ -27,6 +38,7 @@ inline styles that the CSP blocks; code is shown as plain mono text.
 
 ## 2026-11-30 — Node 24 LTS
 
+**Replaced:** on 2026-12-01 by Node 26 LTS (see above).
 **Decision:** Node 24 LTS locally and in CI (`.nvmrc`). Astro 7.4 needs Node 22.23.4 or newer;
 the machine had 22.16.0, so Node 24 LTS needs installing (official macOS installer from nodejs.org).
 **Rejected:** an older Astro version that runs on Node 22.16 (a new site should start on the current
