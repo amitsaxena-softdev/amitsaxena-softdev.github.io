@@ -165,9 +165,14 @@ change the game's engine or computer player and push the change:
 1. Export the public version: English, city only, no phone number, no street address.
 2. Save it as `src/content/cv/CV_Amit_Saxena.pdf`, replacing the old file.
 
-The site serves it at `/CV_Amit_Saxena.pdf`. To use another file name, change `cv.file` in
-`site.yaml`; the name stays in the form `CV_First_Last.pdf`, and it is also the name visitors see
-when they download it.
+The site serves it at `/CV_Amit_Saxena.pdf` and links it once, in the header of every page, where
+it opens in a new tab. The button's text is `cv.label` in `site.yaml`. To use another file name,
+change `cv.file`; the name stays in the form `CV_First_Last.pdf`, and it is also the name visitors
+see when they download it.
+
+Links to other websites open in a new tab everywhere on the site. Links written inside Markdown
+texts (project descriptions) do not do that by themselves, and a test fails if one appears, so
+put links in the project's front matter (`repo`, figure credits) where the page handles them.
 
 ## Replace the photo
 

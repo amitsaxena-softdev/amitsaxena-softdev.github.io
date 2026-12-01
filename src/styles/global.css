@@ -186,3 +186,14 @@ a:hover {
 .prose li::marker {
   color: var(--color-muted);
 }
+
+/*
+ * Links that open a new tab (other websites, the CV) end with an arrow. Screen readers skip the
+ * arrow (the empty alternative after the slash) and read the hidden note (labels.newTab) instead.
+ */
+a[target='_blank']::after {
+  /* An inline block, so the link's underline does not run under the arrow. */
+  display: inline-block;
+  margin-inline-start: 0.2em;
+  content: '\2197' / '';
+}

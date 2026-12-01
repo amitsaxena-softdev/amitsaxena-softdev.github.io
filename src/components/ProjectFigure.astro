@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import type { ProjectFigureData } from '../lib/site';
 import BarChart from './BarChart.astro';
 import CompareImages from './CompareImages.astro';
+import ExternalLink from './ExternalLink.astro';
 import GameBoard from './GameBoard.astro';
 
 interface Props {
@@ -14,11 +15,13 @@ interface Props {
   number: number;
   /** The word before the number, "Figure". */
   label: string;
+  /** The hidden note on links that open a new tab. */
+  newTab: string;
   /** Load the image at once: only for the first figure, which is on screen when the page opens. */
   eager?: boolean;
 }
 
-const { figure, number, label, eager = false } = Astro.props;
+const { figure, number, label, newTab, eager = false } = Astro.props;
 const captionId = `figure-${number}-caption`;
 const imageWidths = (width: number) =>
   [640, 960, 1280, 1600].filter((candidate) => candidate <= width);
@@ -49,16 +52,18 @@ const imageWidths = (width: number) =>
       labelledBy={captionId}
     />
   )}
-  {figure.type === 'game' && <GameBoard labels={figure.labels} release={figure.release} />}
+  {figure.type === 'game' && (
+    <GameBoard labels={figure.labels} release={figure.release} newTab={newTab} />
+  )}
   <figcaption class="figure__caption" id={captionId}>
     <span class="label">
       {label} {number}
     </span>
     {figure.caption}
     {figure.type === 'image' && figure.credit && (
-      <a class="figure__credit" href={figure.credit.url}>
+      <ExternalLink class="figure__credit" href={figure.credit.url} newTab={newTab}>
         {figure.credit.text}
-      </a>
+      </ExternalLink>
     )}
   </figcaption>
 </figure>

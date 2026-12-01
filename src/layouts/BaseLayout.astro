@@ -7,6 +7,7 @@ import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import type { SiteData } from '../lib/site';
+import { fileName } from '../lib/urls';
 import themeBootstrap from '../scripts/theme-bootstrap.js?raw';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -45,7 +46,12 @@ const year = new Date().getFullYear();
     <a class="skip-link" href="#main">
       {site.labels.skipToContent}
     </a>
-    <SiteHeader name={site.name} themeToggleLabel={site.labels.themeToggle} />
+    <SiteHeader
+      name={site.name}
+      themeToggleLabel={site.labels.themeToggle}
+      cv={{ href: `/${fileName(site.cv.file)}`, label: site.cv.label }}
+      newTab={site.labels.newTab}
+    />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -54,6 +60,7 @@ const year = new Date().getFullYear();
       year={year}
       sourceUrl={site.links.source}
       sourceLabel={site.labels.source}
+      newTab={site.labels.newTab}
     />
     <script>
       import { initThemeToggle } from '../scripts/theme';

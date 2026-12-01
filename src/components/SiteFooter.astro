@@ -1,12 +1,16 @@
 ---
+import ExternalLink from './ExternalLink.astro';
+
 interface Props {
   name: string;
   year: number;
   sourceUrl: string;
   sourceLabel: string;
+  /** The hidden note on links that open a new tab. */
+  newTab: string;
 }
 
-const { name, year, sourceUrl, sourceLabel } = Astro.props;
+const { name, year, sourceUrl, sourceLabel, newTab } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -16,7 +20,9 @@ const { name, year, sourceUrl, sourceLabel } = Astro.props;
     </p>
     <ul class="site-footer__links">
       <li>
-        <a href={sourceUrl}>{sourceLabel}</a>
+        <ExternalLink href={sourceUrl} newTab={newTab}>
+          {sourceLabel}
+        </ExternalLink>
       </li>
     </ul>
   </div>

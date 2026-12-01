@@ -54,3 +54,6 @@ gradlew
 subboard
 describedby
 longtask
+noopener
+noreferrer
+Sätteri

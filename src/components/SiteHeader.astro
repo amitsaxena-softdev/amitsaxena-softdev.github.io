@@ -1,12 +1,21 @@
 ---
+/**
+ * The bar at the top of every page: the name (a link to the home page), the CV and the theme
+ * toggle. The CV sits here, the one place it is linked, so that visitors find it on every page,
+ * also when they arrive on a project page.
+ */
+import ExternalLink from './ExternalLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   name: string;
   themeToggleLabel: string;
+  cv: { href: string; label: string };
+  /** The hidden note on links that open a new tab. */
+  newTab: string;
 }
 
-const { name, themeToggleLabel } = Astro.props;
+const { name, themeToggleLabel, cv, newTab } = Astro.props;
 ---
 
 <header class="site-header">
@@ -14,7 +23,12 @@ const { name, themeToggleLabel } = Astro.props;
     <a class="site-header__home" href="/">
       {name}
     </a>
-    <ThemeToggle label={themeToggleLabel} />
+    <div class="site-header__actions">
+      <ExternalLink class="site-header__cv" href={cv.href} newTab={newTab}>
+        {cv.label}
+      </ExternalLink>
+      <ThemeToggle label={themeToggleLabel} />
+    </div>
   </div>
 </header>
 
@@ -39,5 +53,28 @@ const { name, themeToggleLabel } = Astro.props;
 
   .site-header__home:hover {
     text-decoration-line: underline;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* The CV as a small outlined button: easy to spot, quieter than the page's content. */
+  .site-header__actions :global(.site-header__cv) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: var(--hairline) solid var(--color-accent);
+    border-radius: var(--radius-2);
+    font-size: var(--step--1);
+    text-decoration-line: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-header__actions :global(.site-header__cv:hover) {
+    background: var(--color-accent-soft);
   }
 </style>

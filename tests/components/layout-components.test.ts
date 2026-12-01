@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import * as cheerio from 'cheerio';
 import { beforeAll, describe, expect, test } from 'vitest';
+import ExternalLink from '../../src/components/ExternalLink.astro';
 import SiteFooter from '../../src/components/SiteFooter.astro';
 import SiteHeader from '../../src/components/SiteHeader.astro';
 import ThemeToggle from '../../src/components/ThemeToggle.astro';
@@ -33,14 +34,47 @@ describe('ThemeToggle', () => {
 });
 
 describe('SiteHeader', () => {
-  test('links the name to the home page and includes the theme toggle', async () => {
-    const $ = cheerio.load(
+  const render = async () =>
+    cheerio.load(
       await container.renderToString(SiteHeader, {
-        props: { name: 'Test Name', themeToggleLabel: 'Dark theme' },
+        props: {
+          name: 'Test Name',
+          themeToggleLabel: 'Dark theme',
+          cv: { href: '/CV_Test_Name.pdf', label: 'CV' },
+          newTab: 'new tab',
+        },
       }),
     );
-    expect($('header a[href="/"]').text()).toBe('Test Name');
+
+  test('links the name to the home page and includes the theme toggle', async () => {
+    const $ = await render();
+    expect($('header a[href="/"]').text().trim()).toBe('Test Name');
     expect($('header button[data-theme-toggle]')).toHaveLength(1);
+  });
+
+  test('links the CV, opening in a new tab', async () => {
+    const $ = await render();
+    const cv = $('header a[href="/CV_Test_Name.pdf"]');
+    expect(cv.attr('target')).toBe('_blank');
+    expect(cv.text().replace(/\s+/g, ' ').trim()).toBe('CV (new tab)');
+  });
+});
+
+describe('ExternalLink', () => {
+  test('opens a new tab, safely, and says so to screen readers', async () => {
+    const $ = cheerio.load(
+      await container.renderToString(ExternalLink, {
+        props: { href: 'https://example.com/', newTab: 'opens in a new tab', class: 'link' },
+        slots: { default: 'Example' },
+      }),
+    );
+    const link = $('a');
+    expect(link.attr('href')).toBe('https://example.com/');
+    expect(link.attr('target')).toBe('_blank');
+    expect(link.attr('rel')).toBe('noopener noreferrer');
+    expect(link.attr('class')).toBe('link');
+    expect(link.find('.visually-hidden').text()).toBe(' (opens in a new tab)');
+    expect(link.text()).toBe('Example (opens in a new tab)');
   });
 });
 
@@ -53,12 +87,14 @@ describe('SiteFooter', () => {
           year: 2031,
           sourceUrl: 'https://github.com/example/site',
           sourceLabel: 'Source',
+          newTab: 'new tab',
         },
       }),
     );
     expect($('footer').text()).toContain('© 2031 Test Name');
     const link = $('footer a');
     expect(link.attr('href')).toBe('https://github.com/example/site');
-    expect(link.text()).toBe('Source');
+    expect(link.attr('target')).toBe('_blank');
+    expect(link.text()).toBe('Source (new tab)');
   });
 });

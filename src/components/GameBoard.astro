@@ -7,15 +7,18 @@
  */
 import { levels as engineLevels } from '../../engine/uttt.js';
 import { START, boardLabel, budgetText, cellLabel, type Level } from '../lib/game';
+import ExternalLink from './ExternalLink.astro';
 import type { GameLabels } from '../lib/schemas';
 
 interface Props {
   labels: GameLabels;
   /** Download page of the desktop version. */
   release: string;
+  /** The hidden note on links that open a new tab. */
+  newTab: string;
 }
 
-const { labels, release } = Astro.props;
+const { labels, release, newTab } = Astro.props;
 const levels = JSON.parse(engineLevels()) as Level[];
 const defaultLevel = 'MEDIUM';
 const nine = [...Array(9).keys()];
@@ -93,7 +96,10 @@ const nine = [...Array(9).keys()];
 
   <noscript>
     <p class="game__note">
-      {labels.noScript} <a href={release}>{labels.download}</a>
+      {labels.noScript}{' '}
+      <ExternalLink href={release} newTab={newTab}>
+        {labels.download}
+      </ExternalLink>
     </p>
   </noscript>
 </div>
