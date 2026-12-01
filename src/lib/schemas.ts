@@ -55,10 +55,23 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       label: z.string().min(1),
     }),
     sections: z.strictObject({
+      projects: z.string().min(1),
       experience: z.string().min(1),
       education: z.string().min(1),
       skills: z.string().min(1),
       contact: z.string().min(1),
+    }),
+    project: z.strictObject({
+      allProjects: z.string().min(1),
+      otherRepositories: z.string().min(1),
+      figure: z.string().min(1),
+      source: z.string().min(1),
+      sections: z.strictObject({
+        how: z.string().min(1),
+        built: z.string().min(1),
+        results: z.string().min(1),
+        limits: z.string().min(1),
+      }),
     }),
     contact: z.strictObject({
       text: z.string().min(10),
@@ -136,3 +149,82 @@ export const skillsSchema = z.strictObject({
 });
 
 export type Skills = z.infer<typeof skillsSchema>;
+
+/** An image next to a project's index.md, written like ./screenshot.png. */
+export const imagePath = contentFile('png|jpe?g|webp|avif', './screenshot.png');
+
+/** Sentences in a text: a full stop, question or exclamation mark, then a space and a capital. */
+export const sentenceCount = (text: string): number =>
+  text.trim().split(/(?<=[.?!])\s+(?=\p{Lu})/u).length;
+
+/**
+ * src/content/projects/<name>/index.md: one project page. The front matter holds the facts and
+ * the figures; the Markdown below it tells what was built. `imageSource` works as in
+ * `siteSchemaWith`: Astro's `image()` in the build, `imagePath` in the tests.
+ */
+export function projectSchemaWith<ImageSource extends z.ZodType>(imageSource: ImageSource) {
+  const alt = z.string().min(10, 'alt describes the image for people who cannot see it');
+  const caption = z.string().min(10);
+
+  const imageFigure = z.strictObject({
+    type: z.literal('image'),
+    src: imageSource,
+    alt,
+    caption,
+    credit: z.strictObject({ text: z.string().min(5), url: https(/./) }).optional(),
+  });
+
+  /** Two images of the same size, compared with a divider the visitor moves. */
+  const compareFigure = z.strictObject({
+    type: z.literal('compare'),
+    before: z.strictObject({ src: imageSource, alt, label: z.string().min(1) }),
+    after: z.strictObject({ src: imageSource, alt, label: z.string().min(1) }),
+    control: z.string().min(5, 'control names the divider for screen readers'),
+    caption,
+  });
+
+  /** A small bar chart of measured values, shown as a table with bars. */
+  const barsFigure = z.strictObject({
+    type: z.literal('bars'),
+    heading: z.strictObject({ label: z.string().min(1), value: z.string().min(1) }),
+    unit: z.string().min(1),
+    rows: z
+      .array(z.strictObject({ label: z.string().min(1), value: z.number().positive() }))
+      .min(2, 'a chart needs at least two rows'),
+    caption,
+  });
+
+  return z.strictObject({
+    title: z.string().min(2),
+    summary: z.string().min(40).max(220),
+    description: z
+      .string()
+      .min(50, 'description must be at least 50 characters')
+      .max(160, 'description must be at most 160 characters, or search results cut it off'),
+    order: z.number().int().min(1),
+    period: z.string().min(4),
+    stack: z.array(z.string().min(1)).min(1),
+    repo: https(/^github\.com$/),
+    commit: z
+      .string()
+      .regex(/^[0-9a-f]{40}$/, 'commit is the full 40-character hash the page describes'),
+    how: z
+      .string()
+      .min(40)
+      .refine(
+        (text) => sentenceCount(text) <= 2,
+        'how explains the project in at most two sentences',
+      ),
+    limits: z.array(z.string().min(10)).min(1, 'name at least one limit'),
+    learned: z.string().min(20),
+    figures: z
+      .array(z.discriminatedUnion('type', [imageFigure, compareFigure, barsFigure]))
+      .min(1, 'a project page starts with at least one figure'),
+  });
+}
+
+/** A project's front matter as the tests read it: images are paths. */
+export const projectSchema = projectSchemaWith(imagePath);
+
+export type ProjectData = z.infer<typeof projectSchema>;
+export type BarsData = Extract<ProjectData['figures'][number], { type: 'bars' }>;

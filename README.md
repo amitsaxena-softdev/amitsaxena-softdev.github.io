@@ -34,3 +34,4 @@ The testing strategy and what each test covers: [docs/TESTING.md](docs/TESTING.m
 - [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
 - [docs/DESIGN.md](docs/DESIGN.md): the design system
 - [docs/EDITING.md](docs/EDITING.md): how to change the content
+- [docs/SHOWCASES.md](docs/SHOWCASES.md): how the interactive parts work

@@ -3,6 +3,51 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Project pages and the Ray Tracer (step 3)
+
+**Decision:**
+
+- **Project pages** live at `/projects/<folder>/`, one folder per project in
+  `src/content/projects/` with `index.md` and its images. Every page has the same order:
+  - header: period, title, summary, stack and repository link
+  - the lead figure
+  - "How it works", in at most two sentences (the schema checks this)
+  - "What I built", the Markdown body
+  - "Results", with further figures
+  - "Limits and lessons"
+  - the commit the page's facts come from
+
+  Figures are numbered and captioned. There are three kinds so far: image, before/after
+  comparison and bar chart.
+
+- **Home page:** a "Projects" section comes first. It lists each project's title, period, stack
+  and summary, then links the GitHub profile for the other repositories.
+- **Ray Tracer:** every fact and number comes from the repository's README at commit `5527ad9`
+  (Background, Performance, Ideas for further work). The figures:
+  1. the showcase render
+  2. a slider between the course version of the BVH and the fixed one
+  3. the render times: 14.7 s with a plain list, 0.56 s with the BVH
+
+  No AI-assistance note: only Ultimate Tic-Tac-Toe has one.
+
+- **Images:** AVIF, about half the size of WebP for these renders. The showcase is 11–35 KB,
+  depending on the screen.
+- **Slider:** a native range input over two stacked images. Its code (211 bytes) loads only when
+  the figure is within 200 px of the screen. Without scripts, the two images stand next to each
+  other.
+- **Chart:** an HTML table with SVG bars. Every value is printed, so there is no tooltip.
+- **Budget:** the first visit now counts what loads before scrolling. Images marked
+  `loading="lazy"` count towards a new whole-page budget of 300 KB instead. The first visit stays
+  at 150 KB.
+
+**Why:** the same structure on every project page lets readers compare projects quickly. The
+slider and chart show evidence from the repository instead of claims. The project page's two lazy
+slider images (33 KB) are not part of the first view, but they now count towards a cap on the
+whole page.
+**To confirm with Amit:** the lessons sentence on the Ray Tracer page is drafted from the README:
+"Passing the course's tests did not prove that the BVH worked. Comparing it with brute force on
+random rays did, and found the bug." Change it if you would put it differently.
+
 ## 2026-12-01 — Home page content (step 2)
 
 **Decision:** The home page shows:

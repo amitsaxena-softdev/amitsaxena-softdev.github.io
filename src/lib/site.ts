@@ -5,6 +5,10 @@ import type { EntryData, Skills } from './schemas';
 /** site.yaml after the build has checked it; `photo.src` is the loaded image. */
 export type SiteData = CollectionEntry<'site'>['data'];
 
+/** A project page's entry; in `data`, images are loaded images. */
+export type ProjectEntry = CollectionEntry<'projects'>;
+export type ProjectFigureData = ProjectEntry['data']['figures'][number];
+
 /** Reads src/content/site.yaml, which the build has already validated. */
 export async function getSite(): Promise<SiteData> {
   const entry = await getEntry('site', 'site');
@@ -12,6 +16,12 @@ export async function getSite(): Promise<SiteData> {
     throw new Error('src/content/site.yaml is missing');
   }
   return entry.data;
+}
+
+/** Every project, sorted by its `order` field. */
+export async function getProjects(): Promise<ProjectEntry[]> {
+  const projects = await getCollection('projects');
+  return projects.sort((a, b) => a.data.order - b.data.order);
 }
 
 /** All jobs or all degrees, latest first. */

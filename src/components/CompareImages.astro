@@ -1,0 +1,139 @@
+---
+/**
+ * Two images of the same scene compared with a movable divider: "before" to the left of it,
+ * "after" to the right. The divider is a native range input, so it works with the mouse, touch
+ * and the keyboard (arrow keys, Home, End). Its code (src/scripts/compare.ts) loads only when
+ * the figure comes near the screen. Without scripts the two images stand side by side.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Side {
+  src: ImageMetadata;
+  alt: string;
+  label: string;
+}
+
+interface Props {
+  before: Side;
+  after: Side;
+  /** Accessible name of the divider. */
+  control: string;
+}
+
+const { before, after, control } = Astro.props;
+const sides = [
+  { ...before, modifier: 'before' },
+  { ...after, modifier: 'after' },
+];
+---
+
+<div class="compare" data-compare>
+  <div class="compare__frame">
+    {sides.map((side) => (
+      <div class={`compare__side compare__side--${side.modifier}`}>
+        <Image
+          class="compare__image"
+          src={side.src}
+          alt={side.alt}
+          widths={[320, 640].filter((width) => width <= side.src.width)}
+          sizes="(min-width: 40rem) 640px, 100vw"
+          format="avif"
+          loading="lazy"
+        />
+        <span class={`compare__tag compare__tag--${side.modifier}`}>{side.label}</span>
+      </div>
+    ))}
+  </div>
+  <input class="compare__range" type="range" min="0" max="100" value="50" aria-label={control} />
+</div>
+
+<script>
+  import { whenVisible } from '../scripts/islands';
+
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-compare]')) {
+    whenVisible(figure, () => {
+      void import('../scripts/compare').then(({ initCompare }) => {
+        initCompare(figure);
+      });
+    });
+  }
+</script>
+
+<style>
+  .compare {
+    --split: 50%;
+
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 40rem;
+  }
+
+  /* Without scripts: the two images side by side, each with its label. */
+  .compare__frame {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .compare__side {
+    position: relative;
+  }
+
+  .compare__image {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* Above both images, so the divider never covers a label. */
+  .compare__tag {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .compare__range {
+    display: none;
+    inline-size: 100%;
+    block-size: var(--space-6);
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: ew-resize;
+  }
+
+  /* With scripts: the images on top of each other, the "after" image cut at the divider. */
+  :global(html.js) .compare__frame {
+    grid-template-areas: 'stack';
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  :global(html.js) .compare__side {
+    grid-area: stack;
+  }
+
+  :global(html.js) .compare__side--after {
+    clip-path: inset(0 0 0 var(--split));
+  }
+
+  :global(html.js) .compare__frame::after {
+    grid-area: stack;
+    inline-size: var(--focus-ring);
+    margin-inline-start: var(--split);
+    background: var(--color-accent);
+    content: '';
+  }
+
+  :global(html.js) .compare__tag--after {
+    inset-inline: auto var(--space-2);
+  }
+
+  :global(html.js) .compare__range {
+    display: block;
+  }
+</style>

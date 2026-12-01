@@ -1,11 +1,21 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { entrySchema, siteSchemaWith, skillsSchema } from './lib/schemas';
+import { entrySchema, projectSchemaWith, siteSchemaWith, skillsSchema } from './lib/schemas';
 
 /** Site-wide texts and links: one file, src/content/site.yaml. `image()` also loads the photo. */
 const site = defineCollection({
   loader: glob({ pattern: 'site.yaml', base: './src/content' }),
   schema: ({ image }) => siteSchemaWith(image()),
+});
+
+/** Projects: one folder each in src/content/projects, named like the page's URL. */
+const projects = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/content/projects',
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry,
+  }),
+  schema: ({ image }) => projectSchemaWith(image()),
 });
 
 /** Jobs: one file each in src/content/experience. */
@@ -26,4 +36,4 @@ const skills = defineCollection({
   schema: skillsSchema,
 });
 
-export const collections = { site, experience, education, skills };
+export const collections = { site, projects, experience, education, skills };

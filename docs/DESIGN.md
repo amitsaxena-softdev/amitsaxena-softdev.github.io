@@ -93,6 +93,22 @@ motion.
 - **Email button:** an outlined accent button. Pressing it replaces it with the mailto link and
   moves the focus there. Without scripts it is hidden and a note takes its place.
 - **Contact list:** a mono label column and the value, stacked on phones.
+- **Project list** (home page): the title as a link, a mono line with period and stack, and the
+  summary; below the list, the link to the other repositories.
+- **Project header:** the link back to all projects (mono), the period label, the `h1`, the
+  summary in `--step-2`, the stack as small mono labels in hairline boxes, and the repository link.
+- **Figure:** the image, comparison or chart, then the caption: a "Figure n" label, the text in
+  muted `--step--1`, and an optional credit link. Images are AVIF in several widths; only the
+  first figure's image loads at once, all others load lazily.
+- **Before/after comparison:** two images stacked; the upper one is cut at the divider
+  (`clip-path`), marked by a 2 px line in the accent colour, which shows on dark and light areas alike. Labels sit at the top corners
+  above both images, and a native range input sits below. Without scripts, the images stand next
+  to each other, or one above the other when narrow.
+- **Bar chart:** a table with the name, a 16 px bar from a common baseline (rounded only at the
+  data end, accent colour) and the value in mono with tabular figures. Every value is printed, so
+  there is no tooltip.
+- **Prose:** `.prose` for Markdown and lists in running text: space between blocks, muted list
+  markers.
 
 ## What stays consistent (and what enforces it)
 

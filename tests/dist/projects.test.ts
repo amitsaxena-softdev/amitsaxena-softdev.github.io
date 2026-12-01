@@ -1,0 +1,100 @@
+/**
+ * Project pages in the build: one per project, linked from the home page, with numbered figures
+ * whose numbers and texts are exactly those in src/content/projects.
+ */
+import * as cheerio from 'cheerio';
+import { describe, expect, test } from 'vitest';
+import { barWidths, formatValue } from '../../src/lib/chart';
+import { displayUrl, projectUrl } from '../../src/lib/urls';
+import { loadProjects, loadSite } from '../support/content';
+import { loadPages } from '../support/dist';
+
+const pages = loadPages();
+const site = loadSite();
+const home = pages.find((page) => page.url === '/');
+const text = (value: string) => value.replace(/\s+/g, ' ').trim();
+
+test('the project list ends with a link to the other repositories', () => {
+  expect(text(home?.$('#projects .projects-more').text() ?? '')).toBe(
+    `${site.project.otherRepositories} ${displayUrl(site.links.github)}`,
+  );
+});
+
+describe.each(loadProjects())('$id', ({ id, data }) => {
+  const url = projectUrl(id);
+  const page = pages.find((candidate) => candidate.url === url);
+  const $ = page?.$ ?? cheerio.load('');
+
+  test('has its own page, linked from the home page', () => {
+    expect(page, `${url} is missing from dist/`).toBeDefined();
+    expect(home?.$(`#projects a[href="${url}"]`)).toHaveLength(1);
+  });
+
+  test('links the repository and the commit its facts come from', () => {
+    expect($(`a[href="${data.repo}"]`).length).toBeGreaterThan(0);
+    expect($(`a[href="${data.repo}/tree/${data.commit}"]`)).toHaveLength(1);
+    expect(text($('.project-source').text())).toBe(
+      `${site.project.source} ${data.commit.slice(0, 7)}`,
+    );
+  });
+
+  test('numbers its figures in order, each with its caption', () => {
+    const figures = $('figure').toArray();
+    expect(figures).toHaveLength(data.figures.length);
+    figures.forEach((figure, index) => {
+      expect($(figure).attr('id')).toBe(`figure-${index + 1}`);
+      expect(text($(figure).find('figcaption').text())).toContain(
+        text(data.figures[index]?.caption ?? ''),
+      );
+    });
+  });
+
+  test('only an image in the first figure loads before scrolling', () => {
+    const figures = $('figure').toArray();
+    const loading = (figure: (typeof figures)[number] | undefined) =>
+      $(figure)
+        .find('img')
+        .toArray()
+        .map((image) => $(image).attr('loading'));
+    expect(loading(figures[0]).every((value) => value === 'eager')).toBe(true);
+    expect(
+      figures
+        .slice(1)
+        .flatMap(loading)
+        .every((value) => value === 'lazy'),
+    ).toBe(true);
+  });
+
+  test('charts show exactly the numbers in the content, with bars to scale', () => {
+    const charts = data.figures.filter((figure) => figure.type === 'bars');
+    const tables = $('table.bar-chart').toArray();
+    expect(tables).toHaveLength(charts.length);
+    charts.forEach((chart, index) => {
+      const rows = $(tables[index]).find('tbody tr').toArray();
+      const cells = (selector: string) => rows.map((row) => text($(row).find(selector).text()));
+      expect(cells('th')).toEqual(chart.rows.map((row) => row.label));
+      expect(cells('.bar-chart__value')).toEqual(
+        chart.rows.map((row) => formatValue(row.value, chart.unit)),
+      );
+      expect(rows.map((row) => $(row).find('rect').first().attr('width'))).toEqual(
+        barWidths(chart.rows.map((row) => row.value)).map((width) => `${width}%`),
+      );
+    });
+  });
+
+  test('comparisons have a named divider and describe both images', () => {
+    const comparisons = data.figures.filter((figure) => figure.type === 'compare');
+    const blocks = $('[data-compare]').toArray();
+    expect(blocks).toHaveLength(comparisons.length);
+    comparisons.forEach((figure, index) => {
+      const block = $(blocks[index]);
+      expect(block.find('input[type="range"]').attr('aria-label')).toBe(figure.control);
+      expect(
+        block
+          .find('img')
+          .toArray()
+          .map((image) => $(image).attr('alt')),
+      ).toEqual([figure.before.alt, figure.after.alt]);
+    });
+  });
+});

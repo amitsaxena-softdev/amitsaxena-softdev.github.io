@@ -1,0 +1,107 @@
+---
+/**
+ * A small bar chart that is also the data table: one row per value, with the name, a bar and
+ * the value. Bars start at one baseline, are 16 px thick with a rounded end, and use the accent
+ * colour; their widths are SVG attributes, which the Content Security Policy allows. Every value
+ * is printed, so the chart needs no tooltip.
+ */
+import { barWidths, formatValue } from '../lib/chart';
+
+interface Props {
+  heading: { label: string; value: string };
+  unit: string;
+  rows: Array<{ label: string; value: number }>;
+  /** Id of the element that names the chart, usually its figure caption. */
+  labelledBy?: string | undefined;
+}
+
+const { heading, unit, rows, labelledBy } = Astro.props;
+const widths = barWidths(rows.map((row) => row.value));
+---
+
+<table class="bar-chart" aria-labelledby={labelledBy}>
+  <thead>
+    <tr>
+      <th class="label" scope="col">
+        {heading.label}
+      </th>
+      <th class="label" scope="col">
+        {heading.value}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((row, index) => {
+      const width = widths[index] ?? 0;
+      return (
+        <tr>
+          <th class="bar-chart__name" scope="row">
+            {row.label}
+          </th>
+          <td class="bar-chart__cell">
+            <svg
+              class="bar-chart__bar"
+              width="100%"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect class="bar-chart__fill" height="16" width={`${width}%`} rx="4" />
+              <rect class="bar-chart__fill" height="16" width={`${width / 2}%`} />
+            </svg>
+            <span class="bar-chart__value">{formatValue(row.value, unit)}</span>
+          </td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<style>
+  .bar-chart {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .bar-chart th,
+  .bar-chart td {
+    padding-block: var(--space-2);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .bar-chart thead th {
+    padding-block-end: var(--space-3);
+    border-block-end: var(--hairline) solid var(--color-rule);
+    font-weight: var(--weight-medium);
+  }
+
+  .bar-chart__name {
+    padding-inline-end: var(--space-5);
+    font-weight: var(--weight-regular);
+    white-space: nowrap;
+  }
+
+  .bar-chart__cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .bar-chart__bar {
+    flex: 1;
+    border-inline-start: var(--hairline) solid var(--color-muted);
+  }
+
+  .bar-chart__fill {
+    fill: var(--color-accent);
+  }
+
+  .bar-chart__value {
+    min-inline-size: 5ch;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+</style>

@@ -1,6 +1,14 @@
+import path from 'node:path';
 import type { z } from 'astro/zod';
 import { parse } from 'yaml';
-import { entrySchema, siteSchema, type EntryData, type Site } from '../../src/lib/schemas';
+import {
+  entrySchema,
+  projectSchema,
+  siteSchema,
+  type EntryData,
+  type ProjectData,
+  type Site,
+} from '../../src/lib/schemas';
 import { fromRoot, read, relative, walk } from './files';
 
 export const contentDir = fromRoot('src/content');
@@ -9,6 +17,27 @@ export const readYaml = (file: string): unknown => parse(read(file));
 
 /** src/content/site.yaml, validated with the same schema the build uses. */
 export const loadSite = (): Site => siteSchema.parse(readYaml(fromRoot('src/content/site.yaml')));
+
+/** A Markdown file's front matter (parsed YAML) and the text below it. */
+export function readMarkdown(file: string): { frontMatter: unknown; body: string } {
+  const source = read(file);
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
+  return { frontMatter: parse(match?.[1] ?? ''), body: match ? (match[2] ?? '') : source };
+}
+
+/** The project pages' sources: src/content/projects/<id>/index.md, sorted by folder name. */
+export const projectFiles = (): string[] =>
+  walk(fromRoot('src/content/projects'))
+    .filter((file) => path.basename(file) === 'index.md')
+    .sort();
+
+/** Every project with its folder and its front matter, validated with the build's schema. */
+export const loadProjects = (): Array<{ id: string; dir: string; data: ProjectData }> =>
+  projectFiles().map((file) => ({
+    id: path.basename(path.dirname(file)),
+    dir: path.dirname(file),
+    data: projectSchema.parse(readMarkdown(file).frontMatter),
+  }));
 
 /** The YAML files in a content folder such as "experience", sorted by name. */
 export const yamlFiles = (folder: string): string[] =>

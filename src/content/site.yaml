@@ -36,10 +36,27 @@ cv:
 
 # Section headings on the home page.
 sections:
+  projects: Projects
   experience: Experience
   education: Education
   skills: Skills
   contact: Contact
+
+# Texts on the project pages and in the project list. The projects themselves are in
+# src/content/projects, one folder each.
+project:
+  allProjects: All projects
+  # Shown under the project list, before the link to the GitHub profile.
+  otherRepositories: 'Other repositories:'
+  # Shown before each figure's number.
+  figure: Figure
+  # Shown before the commit that a project page's facts, images and numbers come from.
+  source: 'Images and numbers from commit'
+  sections:
+    how: How it works
+    built: What I built
+    results: Results
+    limits: Limits and lessons
 
 contact:
   text: Write to me by email, or find me on LinkedIn and GitHub.

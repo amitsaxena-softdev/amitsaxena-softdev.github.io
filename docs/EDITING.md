@@ -13,6 +13,7 @@ styling code to change a text, a job, a skill, the CV or the photo.
 | Skills                                                                                 | `src/content/skills.yaml`           |
 | The CV that visitors download                                                          | `src/content/cv/CV_Amit_Saxena.pdf` |
 | The photo                                                                              | `src/content/photo/portrait.jpg`    |
+| Projects, one folder each, with `index.md` and the images                              | `src/content/projects/*/`           |
 
 ## See your change
 
@@ -88,6 +89,63 @@ groups:
 ```
 
 Skills you have only used a little belong in the `Used lightly` group.
+
+## Projects
+
+Each project is a folder in `src/content/projects/`. The folder's name is the page's address:
+`ray-tracer` becomes `/projects/ray-tracer/`. The folder holds `index.md` and the project's
+images (PNG or JPEG; the site converts them).
+
+`index.md` starts with the facts between two `---` lines, followed by what you built, in Markdown.
+Copy `ray-tracer/index.md` as a starting point. The fields:
+
+```markdown
+---
+title: Ray Tracer
+summary: One sentence for the project list and the page header.
+description: 50 to 160 characters for search results.
+order: 2 # position in the project list on the home page
+period: 2023, reworked 2026
+stack:
+  - Java
+repo: https://github.com/amitsaxena-softdev/Ray-Tracer
+commit: 5527ad93ec670736a0bed48c4aa3b6b8e6d4482a # the commit the page describes
+how: At most two sentences on how it works.
+limits:
+  - One honest limit per line
+learned: One or two sentences on what you learned.
+figures:
+  - type: image
+    src: ./showcase.png
+    alt: What the image shows, for people who cannot see it
+    caption: What the reader should notice, with the conditions
+---
+
+What you built, as paragraphs and lists. **Bold** and _italics_ work.
+```
+
+- Get the commit hash with `git rev-parse HEAD` in the project's repository. Take every number
+  on the page from the repository at that commit.
+- The first figure is shown under the header; the others go into a "Results" section.
+- Besides `image`, a figure can be a before/after comparison or a small bar chart:
+
+```yaml
+- type: compare
+  before: { src: ./before.png, alt: …, label: Course version }
+  after: { src: ./after.png, alt: …, label: Fixed }
+  control: Divider between the course version and the fixed version
+  caption: …
+- type: bars
+  heading: { label: Bunny triangles stored in, value: Render time }
+  unit: s
+  rows:
+    - { label: A plain list, value: 14.7 }
+    - { label: A BVH, value: 0.56 }
+  caption: …
+```
+
+The two images of a comparison must have the same size. Images must carry no camera or location
+data; screenshots and renders usually have none, and a test tells you if one does.
 
 ## Replace the CV
 

@@ -10,3 +10,6 @@ export function displayUrl(url: string): string {
 export function fileName(contentPath: string): string {
   return contentPath.split('/').at(-1) ?? contentPath;
 }
+
+/** The page of the project in src/content/projects/<id>/. */
+export const projectUrl = (id: string): string => `/projects/${id}/`;

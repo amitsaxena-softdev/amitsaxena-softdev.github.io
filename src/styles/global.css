@@ -170,3 +170,19 @@ a:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* Text from Markdown and other running text with lists: space between blocks, quiet markers. */
+.prose > * + * {
+  margin-block-start: var(--space-4);
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+
+.prose li::marker {
+  color: var(--color-muted);
+}

@@ -26,12 +26,12 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 
 ## Structure
 
-- `src/content/`: all personal content (YAML and Markdown), plus the CV (`cv/`) and the photo (`photo/`). The only place to edit texts, dates, links and numbers. Guide for Amit: [docs/EDITING.md](docs/EDITING.md).
+- `src/content/`: all personal content (YAML and Markdown), plus the CV (`cv/`), the photo (`photo/`) and one folder per project page (`projects/<name>/index.md` with its images). The only place to edit texts, dates, links and numbers. Guide for Amit: [docs/EDITING.md](docs/EDITING.md).
 - `src/lib/schemas.ts`: Zod schemas for the content, used by `src/content.config.ts` and the tests.
 - `src/components/`, `src/layouts/`, `src/pages/`: presentation only; content arrives through collections and props.
 - `src/styles/tokens.css`: design tokens; `src/styles/global.css`: base styles; `src/scripts/`: browser scripts.
 - `tests/`: `unit`, `components`, `content`, `repo` (Vitest), `dist` (built site), `e2e` (Playwright).
-- `docs/`: decisions, design system, testing strategy (links below) and the editing guide.
+- `docs/`: decisions, design system, testing strategy (links below), the editing guide, and [SHOWCASES.md](docs/SHOWCASES.md): how each interactive piece works, for interviews (add a section with each new piece).
 
 ## Rules (non-negotiable)
 
@@ -72,6 +72,7 @@ Pages only after all checks pass) is added in build step 8.
 ## Quality bar
 
 Lighthouse at least 95 in all four categories, mobile and desktop, on every page. WCAG 2.2 AA
-(axe finds nothing, in both themes). First visit at most 150 KB and at most 5 KB of JavaScript;
-interactive pieces load only when scrolled into view. The build has no warnings, and the site makes
+(axe finds nothing, in both themes). First visit (what loads before scrolling) at most 150 KB and
+at most 5 KB of JavaScript; the whole page, lazy images included, at most 300 KB; interactive
+pieces load only when scrolled into view. The build has no warnings, and the site makes
 no third-party requests. Strategy and full test matrix: [docs/TESTING.md](docs/TESTING.md).

@@ -2,15 +2,17 @@
 import { Image } from 'astro:assets';
 import EmailReveal from '../components/EmailReveal.astro';
 import EntryList from '../components/EntryList.astro';
+import ProjectList from '../components/ProjectList.astro';
 import Section from '../components/Section.astro';
 import SkillGroups from '../components/SkillGroups.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { encodeAddress } from '../lib/email';
-import { getEntries, getSite, getSkills } from '../lib/site';
-import { displayUrl, fileName } from '../lib/urls';
+import { getEntries, getProjects, getSite, getSkills } from '../lib/site';
+import { displayUrl, fileName, projectUrl } from '../lib/urls';
 
 const site = await getSite();
-const [jobs, degrees, skills] = await Promise.all([
+const [projects, jobs, degrees, skills] = await Promise.all([
+  getProjects(),
   getEntries('experience'),
   getEntries('education'),
   getSkills(),
@@ -18,9 +20,10 @@ const [jobs, degrees, skills] = await Promise.all([
 
 const cvUrl = `/${fileName(site.cv.file)}`;
 const email = encodeAddress(site.contact.email.user, site.contact.email.domain);
+const projectItems = projects.map(({ id, data }) => ({ url: projectUrl(id), ...data }));
 
 /** Sections in page order; their numbers follow from it. */
-const order = ['experience', 'education', 'skills', 'contact'] as const;
+const order = ['projects', 'experience', 'education', 'skills', 'contact'] as const;
 const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
 ---
 
@@ -57,6 +60,14 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
       loading="eager"
     />
   </section>
+
+  <Section id="projects" number={numberOf('projects')} title={site.sections.projects}>
+    <ProjectList projects={projectItems} />
+    <p class="projects-more">
+      {site.project.otherRepositories}{' '}
+      <a href={site.links.github}>{displayUrl(site.links.github)}</a>
+    </p>
+  </Section>
 
   <Section id="experience" number={numberOf('experience')} title={site.sections.experience}>
     <EntryList entries={jobs} />
@@ -161,6 +172,10 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
     block-size: auto;
     border: var(--hairline) solid var(--color-rule);
     border-radius: var(--radius-2);
+  }
+
+  .projects-more {
+    margin-block-start: var(--space-6);
   }
 
   .contact {

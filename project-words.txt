@@ -48,3 +48,5 @@ IPTC
 mozjpeg
 labelledby
 nums
+Phong
+standalone

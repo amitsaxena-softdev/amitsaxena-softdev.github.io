@@ -1,0 +1,40 @@
+---
+/** The projects on the home page: title (a link to the project's page), period, stack, summary. */
+interface Props {
+  projects: Array<{ url: string; title: string; period: string; stack: string[]; summary: string }>;
+}
+
+const { projects } = Astro.props;
+---
+
+<ol class="projects">
+  {projects.map((project) => (
+    <li class="project">
+      <h3>
+        <a href={project.url}>{project.title}</a>
+      </h3>
+      <p class="project__meta">{[project.period, ...project.stack].join(' · ')}</p>
+      <p>{project.summary}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .projects {
+    display: grid;
+    gap: var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .project {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .project__meta {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

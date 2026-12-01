@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { displayUrl, fileName } from '../../src/lib/urls';
+import { displayUrl, fileName, projectUrl } from '../../src/lib/urls';
 
 describe('displayUrl', () => {
   test.each([
@@ -19,4 +19,8 @@ describe('fileName', () => {
   ])('%s → %s', (input, expected) => {
     expect(fileName(input)).toBe(expected);
   });
+});
+
+test('projectUrl gives the page of a project folder', () => {
+  expect(projectUrl('ray-tracer')).toBe('/projects/ray-tracer/');
 });

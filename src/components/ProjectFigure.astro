@@ -1,0 +1,83 @@
+---
+/**
+ * A numbered figure on a project page: an image, a before/after comparison or a bar chart,
+ * with its caption below ("Figure 2", the caption, and a credit link if there is one).
+ */
+import { Image } from 'astro:assets';
+import type { ProjectFigureData } from '../lib/site';
+import BarChart from './BarChart.astro';
+import CompareImages from './CompareImages.astro';
+
+interface Props {
+  figure: ProjectFigureData;
+  number: number;
+  /** The word before the number, "Figure". */
+  label: string;
+  /** Load the image at once: only for the first figure, which is on screen when the page opens. */
+  eager?: boolean;
+}
+
+const { figure, number, label, eager = false } = Astro.props;
+const captionId = `figure-${number}-caption`;
+const imageWidths = (width: number) =>
+  [640, 960, 1280, 1600].filter((candidate) => candidate <= width);
+---
+
+<figure class="figure" id={`figure-${number}`}>
+  {figure.type === 'image' && (
+    <Image
+      class="figure__image"
+      src={figure.src}
+      alt={figure.alt}
+      width={Math.min(960, figure.src.width)}
+      widths={imageWidths(figure.src.width)}
+      sizes="(min-width: 80rem) 72rem, 92vw"
+      format="avif"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  )}
+  {figure.type === 'compare' && (
+    <CompareImages before={figure.before} after={figure.after} control={figure.control} />
+  )}
+  {figure.type === 'bars' && (
+    <BarChart
+      heading={figure.heading}
+      unit={figure.unit}
+      rows={figure.rows}
+      labelledBy={captionId}
+    />
+  )}
+  <figcaption class="figure__caption" id={captionId}>
+    <span class="label">
+      {label} {number}
+    </span>
+    {figure.caption}
+    {figure.type === 'image' && figure.credit && (
+      <a class="figure__credit" href={figure.credit.url}>
+        {figure.credit.text}
+      </a>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .figure {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .figure__image {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-1);
+  }
+
+  .figure__caption {
+    display: grid;
+    gap: var(--space-1);
+    max-inline-size: var(--measure);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+/**
+ * One page per project in src/content/projects. The order is fixed: header, the lead figure,
+ * how it works, what was built (the Markdown body), further figures, limits and lessons, and
+ * the commit the page's facts come from.
+ */
+import { render } from 'astro:content';
+import ProjectFigure from '../../components/ProjectFigure.astro';
+import Section from '../../components/Section.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, getSite, type ProjectEntry } from '../../lib/site';
+import { displayUrl } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const site = await getSite();
+const { Content } = await render(project);
+const texts = site.project;
+const [lead, ...results] = data.figures;
+
+/** Sections in page order; their numbers follow from it. */
+const order = ['how', 'built', ...(results.length > 0 ? ['results'] : []), 'limits'];
+const numberOf = (id: string) => order.indexOf(id) + 1;
+---
+
+<BaseLayout site={site} title={`${data.title} – ${site.name}`} description={data.description}>
+  <article>
+    <header class="project-header container">
+      <a class="project-header__back" href="/#projects">
+        {texts.allProjects}
+      </a>
+      <p class="label">{data.period}</p>
+      <h1>{data.title}</h1>
+      <p class="project-header__lead">{data.summary}</p>
+      <ul class="project-header__stack">
+        {data.stack.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <p>
+        <a href={data.repo}>{displayUrl(data.repo)}</a>
+      </p>
+    </header>
+
+    {lead && (
+      <div class="project-lead container">
+        <ProjectFigure figure={lead} number={1} label={texts.figure} eager />
+      </div>
+    )}
+
+    <Section id="how" number={numberOf('how')} title={texts.sections.how}>
+      <p>{data.how}</p>
+    </Section>
+
+    <Section id="built" number={numberOf('built')} title={texts.sections.built}>
+      <div class="prose">
+        <Content />
+      </div>
+    </Section>
+
+    {results.length > 0 && (
+      <Section id="results" number={numberOf('results')} title={texts.sections.results}>
+        <div class="project-results">
+          {results.map((figure, index) => (
+            <ProjectFigure figure={figure} number={index + 2} label={texts.figure} />
+          ))}
+        </div>
+      </Section>
+    )}
+
+    <Section id="limits" number={numberOf('limits')} title={texts.sections.limits}>
+      <div class="prose">
+        <ul>
+          {data.limits.map((limit) => (
+            <li>{limit}</li>
+          ))}
+        </ul>
+        <p>{data.learned}</p>
+      </div>
+    </Section>
+
+    <div class="project-source container">
+      <p>
+        {texts.source}{' '}
+        <a href={`${data.repo}/tree/${data.commit}`}>
+          <code>{data.commit.slice(0, 7)}</code>
+        </a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-header {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .project-header__back {
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .project-header__lead {
+    max-inline-size: 40ch;
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+
+  .project-header__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .project-header__stack li {
+    padding: var(--space-1) var(--space-2);
+    border: var(--hairline) solid var(--color-rule);
+    border-radius: var(--radius-1);
+  }
+
+  .project-lead {
+    padding-block-end: var(--space-7);
+  }
+
+  .project-results {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .project-source {
+    padding-block-start: var(--space-6);
+    border-block-start: var(--hairline) solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>
