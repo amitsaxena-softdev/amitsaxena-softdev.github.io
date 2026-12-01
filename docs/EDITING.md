@@ -160,6 +160,16 @@ change the game's engine or computer player and push the change:
 2. Run `npm run engine` (needs Git and a JDK, version 17 or newer). It rebuilds `engine/uttt.js`.
 3. Run `npm test`, then commit `engine/uttt.js` and `engine/uttt.json` with the page.
 
+## Link previews
+
+LinkedIn and other sites show a preview image when someone shares a link. The site draws one for
+the home page and for each project from texts you already have: `hero.eyebrow`, `name` and
+`hero.headline` in `site.yaml`, and each project's `title` and `summary`. After a change, run
+`npm run build` and open `dist/og/home.png` to see the result. LinkedIn keeps old previews for a
+while; its Post Inspector (linkedin.com/post-inspector) fetches a fresh one.
+
+The 404 page's texts are under `notFound` in `site.yaml`.
+
 ## Replace the CV
 
 1. Export the public version: English, city only, no phone number, no street address.

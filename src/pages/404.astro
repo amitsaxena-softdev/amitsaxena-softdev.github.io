@@ -1,0 +1,26 @@
+---
+/** Shown by GitHub Pages, with the status 404, for every address that has no page. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
+---
+
+<BaseLayout site={site} title={site.notFound.title} description={site.notFound.description}>
+  <section class="not-found container" aria-labelledby="not-found-title">
+    <p class="label">404</p>
+    <h1 id="not-found-title">{site.notFound.heading}</h1>
+    <p>{site.notFound.text}</p>
+    <p>
+      <a href="/">{site.notFound.home}</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-9);
+  }
+</style>

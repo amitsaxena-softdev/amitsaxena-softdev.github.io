@@ -1,13 +1,15 @@
 ---
 /**
  * The frame of every page: document head, skip link, header, main content and footer.
- * Pages pass the site settings (src/content/site.yaml) plus their own title and description.
+ * Pages pass the site settings (src/content/site.yaml) plus their own title and description,
+ * and optionally their link preview image.
  */
 import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import { OG_SIZE } from '../lib/og';
 import type { SiteData } from '../lib/site';
-import { fileName } from '../lib/urls';
+import { fileName, previewImageUrl } from '../lib/urls';
 import themeBootstrap from '../scripts/theme-bootstrap.js?raw';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -16,10 +18,13 @@ interface Props {
   site: SiteData;
   title: string;
   description: string;
+  /** Path of the link preview image; the home page's by default. */
+  image?: string;
 }
 
-const { site, title, description } = Astro.props;
+const { site, title, description, image = previewImageUrl() } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 const year = new Date().getFullYear();
 ---
 
@@ -32,6 +37,22 @@ const year = new Date().getFullYear();
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Link previews in social networks and messengers (Open Graph), and on X. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_SIZE.height)} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Preload the two weights the first screen uses; italic and mono load when needed. -->
     <Font
       cssVariable="--font-plex-sans"

@@ -3,6 +3,28 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Link previews, icons, sitemap, 404 (step 7, without the legal pages)
+
+**Decision:**
+
+- **Link previews:** Open Graph and X tags on every page. The home page and each project have
+  their own preview image, 1200 × 630 PNG: a mono label, the title, the summary and the page's
+  address under an accent rule, with the site icon. The images are drawn at build time with
+  Satori and sharp, in the site's IBM Plex fonts and the light theme's colour tokens. The 404
+  page uses the home page's image.
+- **Icon:** the accent colour as a square with a white "#" grid, drawn from the tokens: an SVG
+  favicon, a 32 px PNG and a 180 px home-screen icon.
+- **For search engines:** `sitemap.xml` with every page meant to be found, and a `robots.txt`
+  that allows everything and names the sitemap.
+- **404 page:** with a link home.
+- **New dependency:** `satori`, for the preview images, at build time only.
+- **The Impressum and the privacy notice** stay on the branch `feat/legal-and-previews` for now
+  (Amit's choice); this branch carries everything else from step 7.
+
+**Why:** the brief asked for link previews designed for LinkedIn, a favicon, a sitemap and
+robots.txt. Not legal advice: a site run from Germany that is not purely private may need an
+Impressum.
+
 ## 2026-12-01 — Links open other websites in a new tab; one CV link
 
 **Decision:**

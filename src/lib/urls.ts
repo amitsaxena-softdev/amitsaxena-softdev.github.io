@@ -24,3 +24,6 @@ export function opensInNewTab(href: string, origin: string): boolean {
   }
   return /^https?:\/\//i.test(href) && new URL(href).origin !== new URL(origin).origin;
 }
+
+/** The link preview image of a page: the home page's, or a project's (src/pages/og). */
+export const previewImageUrl = (name = 'home'): string => `/og/${name}.png`;
