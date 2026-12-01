@@ -21,6 +21,15 @@ const contentFile = (extension: string, example: string) =>
       `must be a file inside src/content, written like ${example}`,
     );
 
+/** A page's tab title and search result description. */
+const pageTexts = z.strictObject({
+  title: z.string().min(10).max(70, 'title must be at most 70 characters'),
+  description: z
+    .string()
+    .min(50, 'description must be at least 50 characters')
+    .max(160, 'description must be at most 160 characters, or search results cut it off'),
+});
+
 /** The photo as written in site.yaml. The build swaps this for Astro's `image()` check. */
 export const photoPath = contentFile('jpe?g', './photo/your-photo.jpg');
 
@@ -100,6 +109,11 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       linkedin: z.string().min(1),
       github: z.string().min(1),
       newTab: z.string().min(1),
+    }),
+    notFound: pageTexts.extend({
+      heading: z.string().min(1),
+      text: z.string().min(10),
+      home: z.string().min(1),
     }),
   });
 }

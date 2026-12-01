@@ -78,6 +78,13 @@ Its highlights change colour like hover states.
 - **Skip link:** the first focusable element on every page; appears on focus and moves focus to `main`.
 - **Header:** the name (link to the home page), the CV as a small outlined accent button, and
   the theme toggle, above a hairline. The CV is linked nowhere else.
+- **Icon:** the accent colour as a square with a white "#" grid, the tic-tac-toe board and the
+  site's grid in one sign. It is drawn from the colour tokens (`src/lib/icons.ts`) as the SVG
+  favicon, a 32 px PNG and a square 180 px home-screen icon.
+- **Link preview image:** 1200 × 630, light theme. A mono label and the icon at the top, the title
+  in Plex Sans 600 at 84 px, the summary below it, and the page's address in mono under an accent
+  rule (`src/lib/og.ts`).
+- **404 page:** the "404" label, the heading, a sentence, and a link home.
 - **Links to other websites and files:** open in a new tab and end with a small ↗ arrow (an
   inline block, so the underline stops before it); screen readers hear "opens in a new tab"
   instead of the arrow. Links between pages look like any other link.

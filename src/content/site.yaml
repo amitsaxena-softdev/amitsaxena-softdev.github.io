@@ -86,3 +86,13 @@ labels:
   github: GitHub
   # Read out after links that open a new tab: other websites and the CV.
   newTab: opens in a new tab
+
+# The page for addresses that do not exist.
+notFound:
+  title: Page not found – Amit Saxena
+  description: >-
+    There is no page at this address. The home page lists Amit Saxena's projects, experience and
+    contact details.
+  heading: Page not found
+  text: There is no page at this address. The link may be mistyped, or the page has moved.
+  home: Go to the home page
