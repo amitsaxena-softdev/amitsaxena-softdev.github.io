@@ -29,7 +29,8 @@ photo:
   src: ./photo/portrait.jpg
   alt: Portrait of Amit Saxena
 
-# The CV that visitors download. Its file name is also the name of the download.
+# The CV, linked in the header of every page; it opens in a new tab. Its file name is also the
+# name of the download.
 cv:
   file: ./cv/CV_Amit_Saxena.pdf
   label: CV (PDF)
@@ -83,4 +84,5 @@ labels:
   email: Email
   linkedin: LinkedIn
   github: GitHub
-  cv: CV
+  # Read out after links that open a new tab: other websites and the CV.
+  newTab: opens in a new tab

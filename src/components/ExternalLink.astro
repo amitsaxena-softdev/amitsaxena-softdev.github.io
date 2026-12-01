@@ -1,0 +1,20 @@
+---
+/**
+ * A link shown in a new tab: to another website, or to a file such as the CV. Screen readers
+ * hear that it opens a new tab, and an arrow shows it (global.css). rel="noopener noreferrer" keeps
+ * the new tab from controlling this one and from learning which page linked to it.
+ */
+interface Props {
+  href: string;
+  /** The hidden note, labels.newTab in site.yaml. */
+  newTab: string;
+  class?: string;
+}
+
+const { href, newTab, class: className } = Astro.props;
+---
+
+<a href={href} class={className} target="_blank" rel="noopener noreferrer">
+  <slot />
+  <span class="visually-hidden"> ({newTab})</span>
+</a>

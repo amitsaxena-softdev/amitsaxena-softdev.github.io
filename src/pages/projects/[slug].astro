@@ -5,6 +5,7 @@
  * the commit the page's facts come from.
  */
 import { render } from 'astro:content';
+import ExternalLink from '../../components/ExternalLink.astro';
 import ProjectFigure from '../../components/ProjectFigure.astro';
 import Section from '../../components/Section.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -47,13 +48,21 @@ const numberOf = (id: string) => order.indexOf(id) + 1;
         ))}
       </ul>
       <p>
-        <a href={data.repo}>{displayUrl(data.repo)}</a>
+        <ExternalLink href={data.repo} newTab={site.labels.newTab}>
+          {displayUrl(data.repo)}
+        </ExternalLink>
       </p>
     </header>
 
     {lead && (
       <div class="project-lead container">
-        <ProjectFigure figure={lead} number={1} label={texts.figure} eager />
+        <ProjectFigure
+          figure={lead}
+          number={1}
+          label={texts.figure}
+          newTab={site.labels.newTab}
+          eager
+        />
       </div>
     )}
 
@@ -71,7 +80,12 @@ const numberOf = (id: string) => order.indexOf(id) + 1;
       <Section id="results" number={numberOf('results')} title={texts.sections.results}>
         <div class="project-results">
           {results.map((figure, index) => (
-            <ProjectFigure figure={figure} number={index + 2} label={texts.figure} />
+            <ProjectFigure
+              figure={figure}
+              number={index + 2}
+              label={texts.figure}
+              newTab={site.labels.newTab}
+            />
           ))}
         </div>
       </Section>
@@ -91,9 +105,9 @@ const numberOf = (id: string) => order.indexOf(id) + 1;
     <div class="project-source container">
       <p>
         {texts.source}{' '}
-        <a href={`${data.repo}/tree/${data.commit}`}>
+        <ExternalLink href={`${data.repo}/tree/${data.commit}`} newTab={site.labels.newTab}>
           <code>{data.commit.slice(0, 7)}</code>
-        </a>
+        </ExternalLink>
       </p>
     </div>
   </article>

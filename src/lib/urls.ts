@@ -13,3 +13,14 @@ export function fileName(contentPath: string): string {
 
 /** The page of the project in src/content/projects/<id>/. */
 export const projectUrl = (id: string): string => `/projects/${id}/`;
+
+/**
+ * Whether a link should open a new tab: links to other websites, and to files such as the CV. Links
+ * between this site's pages, in-page anchors and mailto links stay in the same tab.
+ */
+export function opensInNewTab(href: string, origin: string): boolean {
+  if (/\.pdf$/i.test(href.split(/[?#]/)[0] ?? '')) {
+    return true;
+  }
+  return /^https?:\/\//i.test(href) && new URL(href).origin !== new URL(origin).origin;
+}

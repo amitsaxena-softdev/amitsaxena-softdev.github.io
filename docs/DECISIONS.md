@@ -3,6 +3,28 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-01 — Links open other websites in a new tab; one CV link
+
+**Decision:**
+
+- **New tabs:** every link to another website (GitHub, LinkedIn, repositories, credits) and to
+  the CV opens in a new tab. Links between the site's pages, in-page anchors and the email link
+  stay in the same tab.
+  - Each such link uses `ExternalLink.astro`, with `rel="noopener noreferrer"` (the new tab
+    cannot control this one or see which page linked to it).
+  - A hidden note, "opens in a new tab", is read out to screen readers, and a small ↗ arrow shows
+    sighted visitors (WCAG technique G201, warning before a new window opens).
+- **The CV:** linked once, as a small outlined button in the header of every page, so it is in
+  view without scrolling and also there for visitors who arrive on a project page. The hero and
+  the contact list no longer link it.
+- **Markdown:** Astro 7's default Markdown processor (Sätteri) runs no rehype plugins, so links
+  written in Markdown get no new-tab handling by themselves. The project texts contain no such
+  links; a test of the built site fails if one appears without it.
+
+**Why:** Amit asked for both: outside links and the CV in a new tab, and one CV link instead of
+two. Career guides agree that recruiters look for the CV in the top navigation first and that the
+hero should keep one clear next step.
+
 ## 2026-12-01 — Ultimate Tic-Tac-Toe in the browser (step 5)
 
 **Decision:**

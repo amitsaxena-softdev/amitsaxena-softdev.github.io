@@ -2,13 +2,14 @@
 import { Image } from 'astro:assets';
 import EmailReveal from '../components/EmailReveal.astro';
 import EntryList from '../components/EntryList.astro';
+import ExternalLink from '../components/ExternalLink.astro';
 import ProjectList from '../components/ProjectList.astro';
 import Section from '../components/Section.astro';
 import SkillGroups from '../components/SkillGroups.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { encodeAddress } from '../lib/email';
 import { getEntries, getProjects, getSite, getSkills } from '../lib/site';
-import { displayUrl, fileName, projectUrl } from '../lib/urls';
+import { displayUrl, projectUrl } from '../lib/urls';
 
 const site = await getSite();
 const [projects, jobs, degrees, skills] = await Promise.all([
@@ -18,7 +19,6 @@ const [projects, jobs, degrees, skills] = await Promise.all([
   getSkills(),
 ]);
 
-const cvUrl = `/${fileName(site.cv.file)}`;
 const email = encodeAddress(site.contact.email.user, site.contact.email.domain);
 const projectItems = projects.map(({ id, data }) => ({ url: projectUrl(id), ...data }));
 
@@ -39,15 +39,14 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
       <p>{site.hero.availability}</p>
       <ul class="hero__links">
         <li>
-          <a class="hero__cv" href={cvUrl}>
-            {site.cv.label}
-          </a>
+          <ExternalLink href={site.links.github} newTab={site.labels.newTab}>
+            {site.labels.github}
+          </ExternalLink>
         </li>
         <li>
-          <a href={site.links.github}>{site.labels.github}</a>
-        </li>
-        <li>
-          <a href={site.links.linkedin}>{site.labels.linkedin}</a>
+          <ExternalLink href={site.links.linkedin} newTab={site.labels.newTab}>
+            {site.labels.linkedin}
+          </ExternalLink>
         </li>
       </ul>
     </div>
@@ -65,7 +64,9 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
     <ProjectList projects={projectItems} />
     <p class="projects-more">
       {site.project.otherRepositories}{' '}
-      <a href={site.links.github}>{displayUrl(site.links.github)}</a>
+      <ExternalLink href={site.links.github} newTab={site.labels.newTab}>
+        {displayUrl(site.links.github)}
+      </ExternalLink>
     </p>
   </Section>
 
@@ -97,19 +98,17 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
       <div class="contact__row">
         <dt class="label">{site.labels.linkedin}</dt>
         <dd>
-          <a href={site.links.linkedin}>{displayUrl(site.links.linkedin)}</a>
+          <ExternalLink href={site.links.linkedin} newTab={site.labels.newTab}>
+            {displayUrl(site.links.linkedin)}
+          </ExternalLink>
         </dd>
       </div>
       <div class="contact__row">
         <dt class="label">{site.labels.github}</dt>
         <dd>
-          <a href={site.links.github}>{displayUrl(site.links.github)}</a>
-        </dd>
-      </div>
-      <div class="contact__row">
-        <dt class="label">{site.labels.cv}</dt>
-        <dd>
-          <a href={cvUrl}>{fileName(site.cv.file)}</a>
+          <ExternalLink href={site.links.github} newTab={site.labels.newTab}>
+            {displayUrl(site.links.github)}
+          </ExternalLink>
         </dd>
       </div>
     </dl>
@@ -151,19 +150,6 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
     margin-block-start: var(--space-3);
     padding: 0;
     list-style: none;
-  }
-
-  .hero__cv {
-    display: inline-block;
-    padding: var(--space-2) var(--space-4);
-    border: var(--hairline) solid var(--color-accent);
-    border-radius: var(--radius-2);
-    text-decoration-line: none;
-    transition: background-color var(--duration-fast) var(--ease-out);
-  }
-
-  .hero__cv:hover {
-    background: var(--color-accent-soft);
   }
 
   .hero__photo {

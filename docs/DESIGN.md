@@ -76,7 +76,11 @@ Its highlights change colour like hover states.
 ## Components so far
 
 - **Skip link:** the first focusable element on every page; appears on focus and moves focus to `main`.
-- **Header:** the name (link to the home page) and the theme toggle, above a hairline.
+- **Header:** the name (link to the home page), the CV as a small outlined accent button, and
+  the theme toggle, above a hairline. The CV is linked nowhere else.
+- **Links to other websites and files:** open in a new tab and end with a small ↗ arrow (an
+  inline block, so the underline stops before it); screen readers hear "opens in a new tab"
+  instead of the arrow. Links between pages look like any other link.
 - **Theme toggle:** a 44 px square button with an icon and a hidden text name; `aria-pressed`
   says whether the dark theme is on. Hidden until scripts run, because it would do nothing without them.
 - **Footer:** year, name and the link to the site's source code, in mono.

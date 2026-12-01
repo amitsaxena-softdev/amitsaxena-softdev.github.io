@@ -99,7 +99,7 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       email: z.string().min(1),
       linkedin: z.string().min(1),
       github: z.string().min(1),
-      cv: z.string().min(1),
+      newTab: z.string().min(1),
     }),
   });
 }

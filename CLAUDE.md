@@ -44,6 +44,7 @@ Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 - **Benchmark:** never use the "47 % hallucination rate"; most of those cases are loops inside `exec` strings or comprehensions.
 - **Privacy:** no phone number; no street address except on the Impressum page (Amit's choice); the email address never appears as plain text in HTML or in the repository (`site.yaml` keeps it in two parts; a script joins them on click); no cookies, tracking or third-party requests (fonts are self-hosted).
 - **Projects:** describe what each repository actually does, with honest limits. Ask Amit before featuring a repository. Treat the project repositories as read-only unless Amit asks for a change.
+- **Links:** links to other websites and to files (the CV) open in a new tab through `src/components/ExternalLink.astro` (target, `rel="noopener noreferrer"`, a hidden note, an arrow); links between pages stay in the tab. The CV is linked once, in the header. `tests/dist/new-tab.test.ts` enforces both.
 - **Content stays separate from design:** no personal text, dates, links or numbers in components, layouts, pages, styles or scripts (`tests/repo/separation.test.ts` enforces this).
 - **Keep this file and `docs/` current:** update them in the same step as any change they describe, and tell Amit what changed.
 

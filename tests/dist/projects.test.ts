@@ -18,7 +18,7 @@ const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 
 test('the project list ends with a link to the other repositories', () => {
   expect(text(home?.$('#projects .projects-more').text() ?? '')).toBe(
-    `${site.project.otherRepositories} ${displayUrl(site.links.github)}`,
+    `${site.project.otherRepositories} ${displayUrl(site.links.github)} (${site.labels.newTab})`,
   );
 });
 
@@ -36,7 +36,7 @@ describe.each(loadProjects())('$id', ({ id, data }) => {
     expect($(`a[href="${data.repo}"]`).length).toBeGreaterThan(0);
     expect($(`a[href="${data.repo}/tree/${data.commit}"]`)).toHaveLength(1);
     expect(text($('.project-source').text())).toBe(
-      `${site.project.source} ${data.commit.slice(0, 7)}`,
+      `${site.project.source} ${data.commit.slice(0, 7)} (${site.labels.newTab})`,
     );
   });
 
