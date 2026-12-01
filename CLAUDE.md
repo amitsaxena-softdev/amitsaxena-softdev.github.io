@@ -7,7 +7,7 @@ from April 2027. Live at https://amitsaxena-softdev.github.io (GitHub Pages, rep
 
 ## Commands
 
-Node 24 LTS (`.nvmrc`; Astro needs at least 22.23.4).
+Node 26 LTS (`.nvmrc`; at least 26.3, which the Astro ESLint plugin needs).
 
 | Command                   | What it does                                                          |
 | ------------------------- | --------------------------------------------------------------------- |

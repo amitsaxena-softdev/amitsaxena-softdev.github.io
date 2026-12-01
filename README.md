@@ -5,7 +5,7 @@ Source of my personal site at https://amitsaxena-softdev.github.io: a static sit
 
 ## Run it
 
-You need Node 24 LTS (see `.nvmrc`).
+You need Node 26 LTS (see `.nvmrc`).
 
 ```bash
 npm install
