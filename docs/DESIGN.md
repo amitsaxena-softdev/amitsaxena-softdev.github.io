@@ -117,7 +117,15 @@ Its highlights change colour like hover states.
   to each other, or one above the other when narrow.
 - **Bar chart:** a table with the name, a 16 px bar from a common baseline (rounded only at the
   data end, accent colour) and the value in mono with tabular figures. Every value is printed, so
-  there is no tooltip.
+  there is no tooltip. Long names wrap, so the chart fits a phone.
+- **Chart of scores:** the metric switch as hairline-boxed options in mono (the checked one with
+  an accent border, native radio buttons in the accent colour), then a table per metric: the
+  category, then a column per series with a 12 px accent bar on an absolute 0 to 1 scale and the
+  score in mono with three decimals. Columns sit closer together below 640 px.
+- **Flow diagram:** boxes on the surface colour with a hairline border and `--radius-2`, the
+  step's name as a label, its text, and an optional note in muted `--step--1` behind a 2 px accent
+  line; a muted mono arrow (↓) between the boxes.
+- **About:** `.prose` paragraphs in the section body, at most four.
 - **Prose:** `.prose` for Markdown and lists in running text: space between blocks, muted list
   markers.
 - **Game board:** above it, two option groups (side and strength, each strength with its budget

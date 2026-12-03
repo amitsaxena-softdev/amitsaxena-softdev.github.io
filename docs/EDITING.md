@@ -43,6 +43,22 @@ hero:
     part-time before that. Germany or remote.
 ```
 
+## The About section
+
+The About section comes first on the home page. Its paragraphs are under `about` in
+`site.yaml`, one to four of them, each 40 to 500 characters long:
+
+```yaml
+about:
+  - >-
+    At Generali, I build the Python pipelines that prepare documents for an internal RAG
+    platform, and I check the quality of what they produce.
+  - >-
+    Long term, I want to become a senior AI engineer.
+```
+
+The same rules as everywhere apply: facts only, no buzzwords, no exclamation marks.
+
 ## Add, change or remove a job
 
 Each job is one file in `src/content/experience/`. To add one, copy an existing file, give it a
@@ -127,7 +143,8 @@ What you built, as paragraphs and lists. **Bold** and _italics_ work.
 - Get the commit hash with `git rev-parse HEAD` in the project's repository. Take every number
   on the page from the repository at that commit.
 - The first figure is shown under the header; the others go into a "Results" section.
-- Besides `image`, a figure can be a before/after comparison or a small bar chart:
+- Besides `image`, a figure can be a before/after comparison, a small bar chart, a chart of
+  scores or a flow diagram:
 
 ```yaml
 - type: compare
@@ -142,7 +159,26 @@ What you built, as paragraphs and lists. **Bold** and _italics_ work.
     - { label: A plain list, value: 14.7 }
     - { label: A BVH, value: 0.56 }
   caption: …
+- type: scores # scores from 0 to 1, one metric at a time
+  heading: Technique
+  control: Score # names the switch between the metrics
+  categories: [for loop, while loop]
+  series: # up to three; each lists, per metric, one score per category
+    - label: GPT-4 labels, 4,725 solutions
+      scores:
+        F1: [0.988, 0.932]
+        Precision: [0.978, 0.998]
+  caption: …
+- type: flow # the steps a request passes through, top to bottom
+  steps:
+    - { label: Streamlit page, text: What happens in this step. }
+    - { label: Injection check, text: …, note: A branch, such as what a failed check does. }
+  caption: …
 ```
+
+A bar chart's `unit` is printed after each value (`14.7 s`); leave it out for plain counts. In a
+chart of scores, every series needs the same metrics in the same order, with one score per
+category; the first series' metrics become the buttons of the switch, at most four.
 
 The two images of a comparison must have the same size. Images must carry no camera or location
 data; screenshots and renders usually have none, and a test tells you if one does.

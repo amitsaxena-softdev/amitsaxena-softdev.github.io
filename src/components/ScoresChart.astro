@@ -1,0 +1,227 @@
+---
+/**
+ * Scores from 0 to 1 per category, compared across up to three series, one metric at a time.
+ * Each metric is its own table: a row per category, a column per series, a bar and the printed
+ * value in every cell. Radio buttons switch between the tables. CSS shows the table whose button
+ * is checked (`:has`), so the switch needs no script; in a browser without `:has`, every table
+ * shows, one below the other, each named by its caption.
+ */
+import { formatScore, scoreWidth } from '../lib/chart';
+
+interface Props {
+  /** Heads the column of categories. */
+  heading: string;
+  /** Names the switch between the metrics. */
+  control: string;
+  categories: string[];
+  series: Array<{ label: string; scores: Record<string, number[]> }>;
+  /** Makes the radio buttons' group name unique on the page, such as "figure-1". */
+  id: string;
+}
+
+const { heading, control, categories, series, id } = Astro.props;
+const metrics = Object.keys(series[0]?.scores ?? {});
+---
+
+<div class="scores" data-scores>
+  <fieldset class="scores__switch">
+    <legend class="label">{control}</legend>
+    {metrics.map((metric, index) => (
+      <label class="scores__option">
+        <input type="radio" name={`${id}-metric`} value={metric} checked={index === 0} />
+        {metric}
+      </label>
+    ))}
+  </fieldset>
+  <div class="scores__tables">
+    {metrics.map((metric) => (
+      <table class="scores__table" data-metric={metric}>
+        <caption class="label scores__caption">{metric}</caption>
+        <thead>
+          <tr>
+            <th class="label" scope="col">
+              {heading}
+            </th>
+            {series.map((item) => (
+              <th class="label" scope="col">
+                {item.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map((category, row) => (
+            <tr>
+              <th class="scores__category" scope="row">
+                {category}
+              </th>
+              {series.map((item) => {
+                const value = item.scores[metric]?.[row] ?? 0;
+                return (
+                  <td>
+                    <span class="scores__cell">
+                      <svg
+                        class="scores__bar"
+                        width="100%"
+                        height="12"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <rect class="scores__fill" height="12" width={`${scoreWidth(value)}%`} />
+                      </svg>
+                      <span class="scores__value">{formatScore(value)}</span>
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </div>
+</div>
+
+<style>
+  .scores {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  /* Shown only where CSS can switch the tables (see the @supports rule below). */
+  .scores__switch {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .scores__switch legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+  }
+
+  .scores__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: var(--hairline) solid var(--color-rule);
+    border-radius: var(--radius-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .scores__option:hover,
+  .scores__option:has(input:checked) {
+    border-color: var(--color-accent);
+  }
+
+  .scores__option input {
+    margin: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .scores__tables {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .scores__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .scores__caption {
+    padding-block-end: var(--space-3);
+    text-align: start;
+  }
+
+  .scores__table th,
+  .scores__table td {
+    padding-block: var(--space-2);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .scores__table th + th,
+  .scores__table td {
+    padding-inline-start: var(--space-2);
+  }
+
+  @media (width >= 40rem) {
+    .scores__table th + th,
+    .scores__table td {
+      padding-inline-start: var(--space-4);
+    }
+  }
+
+  .scores__table thead th {
+    padding-block-end: var(--space-3);
+    border-block-end: var(--hairline) solid var(--color-rule);
+    font-weight: var(--weight-medium);
+    vertical-align: bottom;
+  }
+
+  .scores__category {
+    font-weight: var(--weight-regular);
+  }
+
+  .scores__cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .scores__bar {
+    flex: 1;
+    min-inline-size: 1rem;
+    border-inline-start: var(--hairline) solid var(--color-muted);
+  }
+
+  .scores__fill {
+    fill: var(--color-accent);
+  }
+
+  .scores__value {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Where :has works, the switch shows and only the chosen metric's table is visible: the table
+   * in the same position as the checked button. The caption then repeats the button, so it is
+   * hidden from sight but still names the table for screen readers.
+   */
+  @supports selector(:has(*)) {
+    .scores__switch {
+      display: flex;
+    }
+
+    .scores__table {
+      display: none;
+    }
+
+    .scores__caption {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .scores:has(.scores__option:nth-of-type(1) input:checked) .scores__table:nth-of-type(1),
+    .scores:has(.scores__option:nth-of-type(2) input:checked) .scores__table:nth-of-type(2),
+    .scores:has(.scores__option:nth-of-type(3) input:checked) .scores__table:nth-of-type(3),
+    .scores:has(.scores__option:nth-of-type(4) input:checked) .scores__table:nth-of-type(4) {
+      display: table;
+    }
+  }
+</style>

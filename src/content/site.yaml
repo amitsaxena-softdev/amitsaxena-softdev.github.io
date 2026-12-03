@@ -24,6 +24,24 @@ hero:
     Looking for a full-time role in AI/ML or software engineering from April 2027,
     part-time before that. Germany or remote.
 
+# The About section, first on the home page: a few short paragraphs in your own voice.
+# Facts only, as everywhere: what you work on, how you work, where you are heading.
+about:
+  - >-
+    At Generali, I build the Python pipelines that prepare documents for an internal RAG
+    platform, and I check the quality of what they produce. At university, I am in my final year
+    and preparing my bachelor's thesis: a fair way to schedule a GPU cluster that several
+    institutions share.
+  - >-
+    Checking results matters in my projects too. In my ray tracer, a comparison with brute force
+    found a bug that the course's tests had missed. In my seminar project, checking LLM labels
+    against Python's syntax tree also showed where the syntax tree itself is blind. Every project
+    page lists its limits next to its results.
+  - >-
+    Before Generali, I built a web viewer for 3D CAD models at Refactum and client applications
+    at S&D Software, and tutored programming and mathematics at Saarland University. Long term, I
+    want to become a senior AI engineer.
+
 # The portrait in the hero. To replace it, run: npm run photo -- path/to/photo.jpg
 photo:
   src: ./photo/portrait.jpg
@@ -37,6 +55,7 @@ cv:
 
 # Section headings on the home page.
 sections:
+  about: About
   projects: Projects
   experience: Experience
   education: Education

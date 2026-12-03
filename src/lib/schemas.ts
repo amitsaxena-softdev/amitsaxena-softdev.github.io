@@ -55,6 +55,16 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       intro: z.string().min(20).max(300),
       availability: z.string().min(20).max(200),
     }),
+    /** The About section: short paragraphs, shown in order. */
+    about: z
+      .array(
+        z
+          .string()
+          .min(40, 'an About paragraph needs at least 40 characters')
+          .max(500, 'keep About paragraphs short: at most 500 characters each'),
+      )
+      .min(1, 'add at least one About paragraph')
+      .max(4, 'the About section has at most four paragraphs'),
     photo: z.strictObject({
       src: photoSource,
       alt: z.string().min(5, 'photo.alt describes the photo for people who cannot see it'),
@@ -64,6 +74,7 @@ export function siteSchemaWith<PhotoSource extends z.ZodType>(photoSource: Photo
       label: z.string().min(1),
     }),
     sections: z.strictObject({
+      about: z.string().min(1),
       projects: z.string().min(1),
       experience: z.string().min(1),
       education: z.string().min(1),
@@ -244,10 +255,81 @@ export function projectSchemaWith<ImageSource extends z.ZodType>(imageSource: Im
   const barsFigure = z.strictObject({
     type: z.literal('bars'),
     heading: z.strictObject({ label: z.string().min(1), value: z.string().min(1) }),
-    unit: z.string().min(1),
+    /** Printed after each value, such as "s"; leave it out for plain counts. */
+    unit: z.string().min(1).optional(),
     rows: z
       .array(z.strictObject({ label: z.string().min(1), value: z.number().positive() }))
       .min(2, 'a chart needs at least two rows'),
+    caption,
+  });
+
+  /**
+   * Scores from 0 to 1 per category, for up to three series, shown one metric at a time. Each
+   * series lists, per metric, one score per category, in the order of `categories`; the first
+   * series' metrics, in their order, become the switch.
+   */
+  const scoresFigure = z
+    .strictObject({
+      type: z.literal('scores'),
+      /** Heads the column of categories. */
+      heading: z.string().min(1),
+      /** Names the switch between the metrics. */
+      control: z.string().min(1),
+      categories: z.array(z.string().min(1)).min(2, 'a chart needs at least two categories'),
+      series: z
+        .array(
+          z.strictObject({
+            label: z.string().min(1),
+            scores: z.record(z.string().min(1), z.array(z.number().min(0).max(1))),
+          }),
+        )
+        .min(1, 'a chart needs at least one series')
+        .max(3, 'a chart compares at most three series'),
+      caption,
+    })
+    .superRefine((figure, context) => {
+      const metrics = Object.keys(figure.series[0]?.scores ?? {});
+      if (metrics.length < 1 || metrics.length > 4) {
+        context.addIssue({
+          code: 'custom',
+          path: ['series', 0, 'scores'],
+          message: 'give one to four metrics',
+        });
+      }
+      figure.series.forEach((series, index) => {
+        if (Object.keys(series.scores).join('\n') !== metrics.join('\n')) {
+          context.addIssue({
+            code: 'custom',
+            path: ['series', index, 'scores'],
+            message: `every series needs the same metrics, in the same order: ${metrics.join(', ')}`,
+          });
+        }
+        for (const [metric, values] of Object.entries(series.scores)) {
+          if (values.length !== figure.categories.length) {
+            context.addIssue({
+              code: 'custom',
+              path: ['series', index, 'scores', metric],
+              message: `needs one score per category: ${figure.categories.length}`,
+            });
+          }
+        }
+      });
+    });
+
+  /** A diagram of the steps a request passes through, top to bottom. */
+  const flowFigure = z.strictObject({
+    type: z.literal('flow'),
+    steps: z
+      .array(
+        z.strictObject({
+          label: z.string().min(1),
+          text: z.string().min(10),
+          /** A branch off the step, such as what happens when a check fails. */
+          note: z.string().min(5).optional(),
+        }),
+      )
+      .min(2, 'a flow needs at least two steps')
+      .max(8, 'a flow has at most eight steps'),
     caption,
   });
 
@@ -284,7 +366,16 @@ export function projectSchemaWith<ImageSource extends z.ZodType>(imageSource: Im
     limits: z.array(z.string().min(10)).min(1, 'name at least one limit'),
     learned: z.string().min(20),
     figures: z
-      .array(z.discriminatedUnion('type', [imageFigure, compareFigure, barsFigure, gameFigure]))
+      .array(
+        z.discriminatedUnion('type', [
+          imageFigure,
+          compareFigure,
+          barsFigure,
+          scoresFigure,
+          flowFigure,
+          gameFigure,
+        ]),
+      )
       .min(1, 'a project page starts with at least one figure'),
   });
 }
@@ -294,3 +385,5 @@ export const projectSchema = projectSchemaWith(imagePath);
 
 export type ProjectData = z.infer<typeof projectSchema>;
 export type BarsData = Extract<ProjectData['figures'][number], { type: 'bars' }>;
+export type ScoresData = Extract<ProjectData['figures'][number], { type: 'scores' }>;
+export type FlowData = Extract<ProjectData['figures'][number], { type: 'flow' }>;

@@ -9,7 +9,7 @@ import { barWidths, formatValue } from '../lib/chart';
 
 interface Props {
   heading: { label: string; value: string };
-  unit: string;
+  unit?: string | undefined;
   rows: Array<{ label: string; value: number }>;
   /** Id of the element that names the chart, usually its figure caption. */
   labelledBy?: string | undefined;
@@ -79,7 +79,6 @@ const widths = barWidths(rows.map((row) => row.value));
   .bar-chart__name {
     padding-inline-end: var(--space-5);
     font-weight: var(--weight-regular);
-    white-space: nowrap;
   }
 
   .bar-chart__cell {

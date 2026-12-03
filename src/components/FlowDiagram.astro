@@ -1,0 +1,61 @@
+---
+/**
+ * A flow diagram: the steps a request passes through, top to bottom, joined by arrows. It is an
+ * ordered list, so screen readers read the steps in order; the boxes and the arrows are CSS. A
+ * step's note is a branch off it, such as what happens when a check fails.
+ */
+interface Props {
+  steps: Array<{ label: string; text: string; note?: string | undefined }>;
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="flow">
+  {steps.map((step) => (
+    <li class="flow__step">
+      <p class="label">{step.label}</p>
+      <p>{step.text}</p>
+      {step.note && <p class="flow__note">{step.note}</p>}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .flow {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow__step {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--hairline) solid var(--color-rule);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+  }
+
+  /* The arrow from the step above, in the gap between the boxes; screen readers skip it. */
+  .flow__step + .flow__step::before {
+    content: '\2193' / '';
+    position: absolute;
+    inset-block-start: calc(-1 * var(--space-6));
+    inset-inline-start: var(--space-5);
+    block-size: var(--space-6);
+    font-family: var(--font-mono);
+    line-height: var(--space-6);
+    color: var(--color-muted);
+  }
+
+  .flow__note {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--color-accent);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>
