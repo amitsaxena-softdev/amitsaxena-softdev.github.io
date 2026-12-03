@@ -105,6 +105,62 @@ describe('mistakes in a project give clear messages', () => {
     ]);
   });
 
+  const scores = {
+    type: 'scores',
+    heading: 'Technique',
+    control: 'Score',
+    categories: ['loops', 'sorting'],
+    series: [
+      { label: 'Model A', scores: { F1: [0.5, 1], Recall: [0.25, 0] } },
+      { label: 'Model B', scores: { F1: [0.75, 0.9], Recall: [1, 0.5] } },
+    ],
+    caption: 'Scores of two models',
+  };
+
+  test('a chart of scores in the right shape passes', () => {
+    expect(check({ ...valid, figures: [scores] })).toEqual([]);
+  });
+
+  test('a series with other metrics than the first is reported', () => {
+    const series = [scores.series[0], { label: 'Model B', scores: { F1: [0.75, 0.9] } }];
+    expect(check({ ...valid, figures: [{ ...scores, series }] })).toEqual([
+      'figures.0.series.1.scores: every series needs the same metrics, in the same order: F1, Recall',
+    ]);
+  });
+
+  test('a metric without one score per category is reported', () => {
+    const series = [
+      scores.series[0],
+      { label: 'Model B', scores: { F1: [0.75], Recall: [1, 0.5] } },
+    ];
+    expect(check({ ...valid, figures: [{ ...scores, series }] })).toEqual([
+      'figures.0.series.1.scores.F1: needs one score per category: 2',
+    ]);
+  });
+
+  test('a score outside 0 to 1 is reported', () => {
+    const series = [
+      scores.series[0],
+      { label: 'Model B', scores: { F1: [75, 0.9], Recall: [1, 0.5] } },
+    ];
+    expect(check({ ...valid, figures: [{ ...scores, series }] }).join('\n')).toMatch(
+      /^figures\.0\.series\.1\.scores\.F1\.0:/,
+    );
+  });
+
+  test('a flow needs at least two steps', () => {
+    const figures = [
+      {
+        type: 'flow',
+        steps: [{ label: 'Only', text: 'A single step here.' }],
+        caption: 'A flow with one step',
+      },
+    ];
+    expect(check({ ...valid, figures })).toEqual([
+      'figures.0.steps: a flow needs at least two steps',
+    ]);
+  });
+
   test('a figure of an unknown type is reported', () => {
     const figures = [{ type: 'video', caption: 'A video of the app' }];
     expect(check({ ...valid, figures }).join('\n')).toMatch(/^figures\.0\.type/);

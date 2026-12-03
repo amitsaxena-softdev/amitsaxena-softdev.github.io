@@ -3,6 +3,54 @@
 What we decided for this site and why, newest first. New entries go at the top, with the date.
 The facts about Amit that the site uses come from the CV or from Amit's answers recorded here.
 
+## 2026-12-03 — About section, the LLM benchmark and NexusOps AI (steps 4 and 6)
+
+**Decision:**
+
+- **About:** a new first section on the home page, three short paragraphs from the CV, the
+  projects and the brief: the work at Generali and the thesis, checking results (the BVH bug,
+  the benchmark's reference), earlier jobs, and the long-term goal of becoming a senior AI
+  engineer (Amit's choice: no path to Germany, no interests outside work).
+- **Lessons:** the drafted "learned" lines of the Ray Tracer and Tic-Tac-Toe pages stay as
+  written (Amit: proceed). The two new pages have drafted lines too, for Amit to confirm.
+- **Project order:** Tic-Tac-Toe, the benchmark, NexusOps, the Ray Tracer: the centrepiece, then
+  the AI projects, which match the roles Amit is looking for.
+- **LLM benchmark:**
+  - Amit chose to fix the repository's wording before the page links it. The fixes were prepared
+    in a local clone for him to commit: the AST labels are deterministic but not 100 %
+    accurate, most for-loop false positives are blind spots of the reference, the
+    "Preprint. Under review." footer goes, plus the Llama name and the 4,725 count. A new
+    script, `reporting/for_loop_false_positives.py`, sorts and lists the 103 cases (66
+    `exec(code * n)`, 22 comprehensions or generators, 2 only `while`, 13 no loop). The seminar
+    report stays as submitted, apart from the footer; the README notes the corrections.
+  - The page pins the fixed commit. It does not link the PDF until Amit rebuilds it.
+  - The chart shows F1, precision and recall per technique, for GPT-4 (all 4,725 solutions) and
+    Llama 3.1 8B (a sample of 60), with a switch between the metrics. It leaves out the
+    false-positive rate: GPT-4's for-loop rate would show the figure the brief rules out, and
+    most of it is the reference's blind spots. The breakdown of the 103 cases is the second
+    figure. The GPT-4 scores were recomputed from the repository's data and match the report;
+    the Llama scores come from the report.
+- **NexusOps AI:**
+  - The page describes branch `enhance/ux-and-quality` at `5ba2a08`, the redesigned interface.
+  - The companies that set the challenges are not named (Amit's choice); the sample data is made
+    up (Amit's answer).
+  - Wording (Amit's choice): "built solo at the Mona AI Hackathon on 20 June 2026, and
+    redesigned its interface the night after", as the commit times show.
+  - The lead figure is an architecture diagram until Amit records the screen recording.
+  - The limits include that the shift rules are prompt instructions rather than checks in code,
+    and the injection filter's gaps.
+- **New figure types:** `scores` (a table per metric, switched by radio buttons and CSS
+  `:has()`, no script) and `flow` (an ordered list drawn as boxes and arrows). A bar chart's
+  unit is now optional, for plain counts.
+
+**Why:** Amit asked for the About section, the lessons and the two remaining projects. The
+benchmark page and repository must not contradict each other, and the brief rules out the
+47 % figure.
+
+**Rejected:** a script for the metric switch (CSS does it, and it then works without scripts
+too); naming the challenge companies; "built in one day" without the night after; showing the
+false-positive rate in the chart.
+
 ## 2026-12-01 — Deployment, GitHub flow and weekly checks (step 8)
 
 **Decision:**

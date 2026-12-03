@@ -1,14 +1,17 @@
 ---
 /**
- * A numbered figure on a project page: an image, a before/after comparison or a bar chart,
- * with its caption below ("Figure 2", the caption, and a credit link if there is one).
+ * A numbered figure on a project page: an image, a before/after comparison, a bar chart, a
+ * chart of scores, a flow diagram or the game, with its caption below ("Figure 2", the caption,
+ * and a credit link if there is one).
  */
 import { Image } from 'astro:assets';
 import type { ProjectFigureData } from '../lib/site';
 import BarChart from './BarChart.astro';
 import CompareImages from './CompareImages.astro';
 import ExternalLink from './ExternalLink.astro';
+import FlowDiagram from './FlowDiagram.astro';
 import GameBoard from './GameBoard.astro';
+import ScoresChart from './ScoresChart.astro';
 
 interface Props {
   figure: ProjectFigureData;
@@ -52,6 +55,16 @@ const imageWidths = (width: number) =>
       labelledBy={captionId}
     />
   )}
+  {figure.type === 'scores' && (
+    <ScoresChart
+      heading={figure.heading}
+      control={figure.control}
+      categories={figure.categories}
+      series={figure.series}
+      id={`figure-${number}`}
+    />
+  )}
+  {figure.type === 'flow' && <FlowDiagram steps={figure.steps} />}
   {figure.type === 'game' && (
     <GameBoard labels={figure.labels} release={figure.release} newTab={newTab} />
   )}

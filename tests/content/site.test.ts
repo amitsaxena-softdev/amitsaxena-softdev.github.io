@@ -52,6 +52,19 @@ describe('src/content/site.yaml', () => {
     ]);
   });
 
+  test('the About section needs one to four paragraphs of reasonable length', () => {
+    expect(check({ ...raw, about: [] })).toEqual([
+      expect.stringMatching(/^about: add at least one About paragraph/),
+    ]);
+    expect(check({ ...raw, about: ['Too short.'] })).toEqual([
+      expect.stringMatching(/^about\.0: an About paragraph needs at least 40 characters/),
+    ]);
+    const paragraph = 'A paragraph that is long enough to pass the check.';
+    expect(check({ ...raw, about: Array.from({ length: 5 }, () => paragraph) })).toEqual([
+      expect.stringMatching(/^about: the About section has at most four paragraphs/),
+    ]);
+  });
+
   test('files must be inside src/content and of the right type', () => {
     const cv = raw['cv'] as Record<string, unknown>;
     expect(check({ ...raw, cv: { ...cv, file: '/Users/someone/cv.pdf' } })).toEqual([

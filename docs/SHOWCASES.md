@@ -36,6 +36,31 @@ Policy. Every value is printed next to its bar, so the chart needs no tooltip. C
 `src/components/BarChart.astro` and `src/lib/chart.ts`. A test of the built site checks that the
 names, values and bar widths are exactly those in the content file.
 
+## LLM benchmark: the score chart and its switch (no script)
+
+Each metric (F1, precision, recall) is its own HTML table, built with the site: a row per
+technique, a column per judge, and in each cell a small SVG bar and the printed score. Above the
+tables is a group of radio buttons, one per metric. The switching is pure CSS: a rule with
+`:has()` shows the table in the same position as the checked button, for example
+`.scores:has(.scores__option:nth-of-type(2) input:checked) .scores__table:nth-of-type(2)`.
+Native radio buttons bring the keyboard for free: Tab reaches the group, and the arrow keys move
+between the metrics. Each table's caption names its metric. The caption is hidden from sight,
+because the buttons already say it, but screen readers still read it as the table's name. In a
+browser without `:has()`, an `@supports` rule leaves the buttons hidden and shows all three
+tables, one below the other. Bars use an absolute scale: a score of 0.5 fills half the track.
+Code: `src/components/ScoresChart.astro`. The built-site tests compare every printed score and
+bar width with the content file, and a browser test switches the metrics with the mouse and the
+arrow keys.
+
+## NexusOps AI: the flow diagram (no script)
+
+The architecture diagram is an ordered list, so screen readers read the steps in order, and it
+needs no drawing tool or image. Each step is a box made with CSS: a hairline border, the step's
+name as a label and a short text. The arrows between the boxes are CSS generated content
+(`content: '\2193' / ''`), which the empty alternative text after the slash hides from screen
+readers. A step's note, such as "a match blocks the email", hangs off it with an accent line.
+Code: `src/components/FlowDiagram.astro`.
+
 ## Ultimate Tic-Tac-Toe: the Java engine in the browser
 
 The rules (`uttt.engine`) and the computer player (`uttt.ai`) are the game repository's own Java

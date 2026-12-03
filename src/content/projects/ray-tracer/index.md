@@ -8,7 +8,7 @@ description: >-
   A CPU ray tracer in plain Java. A bounding volume hierarchy renders its 4,968-triangle bunny
   about 26 times faster than testing every triangle.
 # Position in the project list on the home page.
-order: 2
+order: 4
 period: 2023, reworked 2026
 stack:
   - Java

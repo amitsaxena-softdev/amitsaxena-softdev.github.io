@@ -23,7 +23,7 @@ const email = encodeAddress(site.contact.email.user, site.contact.email.domain);
 const projectItems = projects.map(({ id, data }) => ({ url: projectUrl(id), ...data }));
 
 /** Sections in page order; their numbers follow from it. */
-const order = ['projects', 'experience', 'education', 'skills', 'contact'] as const;
+const order = ['about', 'projects', 'experience', 'education', 'skills', 'contact'] as const;
 const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
 ---
 
@@ -59,6 +59,14 @@ const numberOf = (id: (typeof order)[number]) => order.indexOf(id) + 1;
       loading="eager"
     />
   </section>
+
+  <Section id="about" number={numberOf('about')} title={site.sections.about}>
+    <div class="prose">
+      {site.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </Section>
 
   <Section id="projects" number={numberOf('projects')} title={site.sections.projects}>
     <ProjectList projects={projectItems} />

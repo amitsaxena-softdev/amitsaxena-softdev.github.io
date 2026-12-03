@@ -5,7 +5,7 @@
 import * as cheerio from 'cheerio';
 import { describe, expect, test } from 'vitest';
 import * as engine from '../../engine/uttt.js';
-import { barWidths, formatValue } from '../../src/lib/chart';
+import { barWidths, formatScore, formatValue, scoreWidth } from '../../src/lib/chart';
 import { budgetText, type Level } from '../../src/lib/game';
 import { displayUrl, projectUrl } from '../../src/lib/urls';
 import { loadProjects, loadSite } from '../support/content';
@@ -80,6 +80,57 @@ describe.each(loadProjects())('$id', ({ id, data }) => {
       );
       expect(rows.map((row) => $(row).find('rect').first().attr('width'))).toEqual(
         barWidths(chart.rows.map((row) => row.value)).map((width) => `${width}%`),
+      );
+    });
+  });
+
+  test('charts of scores show exactly the scores in the content, one table per metric', () => {
+    const charts = data.figures.filter((figure) => figure.type === 'scores');
+    const blocks = $('[data-scores]').toArray();
+    expect(blocks).toHaveLength(charts.length);
+    charts.forEach((chart, index) => {
+      const block = $(blocks[index]);
+      const metrics = Object.keys(chart.series[0]?.scores ?? {});
+      expect(
+        block
+          .find('input[type="radio"]')
+          .toArray()
+          .map((radio) => $(radio).attr('value')),
+      ).toEqual(metrics);
+      const tables = block.find('table').toArray();
+      expect(tables.map((table) => text($(table).find('caption').text()))).toEqual(metrics);
+      tables.forEach((table, position) => {
+        const metric = metrics[position] ?? '';
+        const scoreAt = (row: number) =>
+          chart.series.map((series) => series.scores[metric]?.[row] ?? Number.NaN);
+        const rows = $(table).find('tbody tr').toArray();
+        /** Per row, one string per series, read from the elements `selector` finds. */
+        const read = (selector: string, value: (element: ReturnType<typeof $>) => string) =>
+          rows.map((row) =>
+            $(row)
+              .find(selector)
+              .toArray()
+              .map((element) => value($(element))),
+          );
+        expect(rows.map((row) => text($(row).find('th').text()))).toEqual(chart.categories);
+        expect(read('.scores__value', (element) => text(element.text()))).toEqual(
+          chart.categories.map((_, row) => scoreAt(row).map(formatScore)),
+        );
+        expect(read('rect', (element) => element.attr('width') ?? '')).toEqual(
+          chart.categories.map((_, row) => scoreAt(row).map((score) => `${scoreWidth(score)}%`)),
+        );
+      });
+    });
+  });
+
+  test('flow diagrams list the steps in the order of the content', () => {
+    const flows = data.figures.filter((figure) => figure.type === 'flow');
+    const lists = $('ol.flow').toArray();
+    expect(lists).toHaveLength(flows.length);
+    flows.forEach((flow, index) => {
+      const steps = $(lists[index]).children('li').toArray();
+      expect(steps.map((step) => text($(step).find('.label').text()))).toEqual(
+        flow.steps.map((step) => step.label),
       );
     });
   });
